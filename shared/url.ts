@@ -27,7 +27,7 @@ function calcHref(url: URLShape) {
   const specialProtocols = ['http:', 'https:', 'ftp:', 'ws:', 'wss:']
   const useProtoDelim = specialProtocols.includes(url.protocol) || !!url.hostname
 
-  return url.protocol + (useProtoDelim ? '//' : '')
+  return url.protocol + ((url.protocol && useProtoDelim) ? '//' : '')
     + (url.username ? url.username + (url.password ? ':' + url.password : '') + '@' : '')
     + url.hostname + (url.port ? ':' + url.port : '') + url.pathname
     + url.search + url.hash
@@ -81,12 +81,17 @@ export function urlFromWildcardHref(input: string) {
   return result satisfies URLShape
 }
 
-export function urlFromWildcardDomain(input: string) {
+function cleanWildcardDomainInput(input: string) {
   // input should not include a protocol, but user might have mistakenly added a common one
   // Add protocol so it can be later safely removed
   if (!input.startsWith('http:') && !input.startsWith('https:')) {
     input = 'http:' + input
   }
+  return input
+}
+
+export function urlFromWildcardDomain(input: string) {
+  input = cleanWildcardDomainInput(input)
 
   const url = urlFromWildcardHref(input)
 
@@ -122,60 +127,98 @@ function matchComponent(patternComp?: string, candidateComp?: string, caseSensit
   return patternComp === candidateComp
 }
 
-export function hasAmbiguousUrlPath(url: URL) {
-  // Split the pathname into segments and check them
-  return url.pathname.split('/').some((segment) => {
-    let decodedSegment: string
-    try {
-      // Check for malformed percent-encoding
-      // If the segment contains a '%' character that is not followed by two hex digits
-      if (/%(?![0-9a-f]{2})/i.test(segment)) {
-        return true
-      }
-
-      // Decode the segment until it stays the same
-      // catches double encoded segments
-      decodedSegment = segment
-      while (/%[0-9a-f]{2}/i.test(decodedSegment)) {
-        decodedSegment = decodeURIComponent(decodedSegment)
-      }
-    } catch {
+// Check if a path segment is ambiguous
+function pathSegmentAmbiguous(segment: string, segmentIndex: number, segments: string[]) {
+  try {
+    // Check for malformed percent-encoding
+    // If the segment contains a '%' character that is not followed by two hex digits
+    if (/%(?![0-9a-f]{2})/i.test(segment)) {
       return true
     }
 
-    // Check for ambiguous segments
-    if (decodedSegment.includes('/')
-      || decodedSegment.includes('\\')
-      || decodedSegment.includes(';')) {
-      return true
+    let decodedSegment = segment
+    while (/%[0-9a-f]{2}/i.test(decodedSegment)) {
+      decodedSegment = decodeURIComponent(decodedSegment)
     }
 
-    // Check for traveling segments
-    return decodedSegment === '.' || decodedSegment === '..'
-  })
+    return decodedSegment.includes('/')
+      || decodedSegment.includes(';')
+      || decodedSegment.includes('?')
+      || decodedSegment.includes('#')
+      || decodedSegment === '.'
+      || decodedSegment === '..'
+      || (decodedSegment === '' && segmentIndex > 0 && segmentIndex < segments.length - 1)
+  } catch {
+    return true
+  }
 }
 
-export function hrefIsWildcardMatch(pattern: string, candidate: URL) {
+// Only checks for issues that hasAmbiguousUrl cannot
+function hasAmbiguousRawUrl(rawUrl: string) {
+  if (rawUrl.includes('\\')) {
+    return true
+  }
+
+  const scheme = /^[a-z][a-z0-9+.-]*:\/?\/?/i.exec(rawUrl)
+  if (!scheme) return false
+
+  const sansScheme = rawUrl.slice(scheme[0].length)
+
+  const afterAuthorityIndex = sansScheme.search(/[/?#]/)
+  const authority = afterAuthorityIndex < 0 ? sansScheme : sansScheme.slice(0, afterAuthorityIndex)
+  if (authority.includes('%')) return true
+  if (afterAuthorityIndex < 0) return false
+  if (sansScheme[afterAuthorityIndex] !== '/') return false
+
+  const path = sansScheme.slice(afterAuthorityIndex)
+
+  const queryIndex = path.indexOf('?')
+  const fragmentIndex = path.indexOf('#')
+  const pathEnd = Math.min(...[queryIndex, fragmentIndex, path.length].filter(position => position >= 0))
+
+  return path.slice(0, pathEnd).split('/').some(pathSegmentAmbiguous)
+}
+
+export function hasAmbiguousUrl(rawUrl: string): boolean {
+  if (hasAmbiguousRawUrl(rawUrl)) {
+    return true
+  }
+
+  const url = URL.parse(rawUrl)
+  if (!url) return false
+
+  // Split the pathname into segments and check them
+  return url.pathname.split('/').some(pathSegmentAmbiguous)
+}
+
+export function hrefIsWildcardMatch(pattern: string, candidate: string) {
+  if (hasAmbiguousUrl(candidate)) return false
+
   const patternUrl = urlFromWildcardHref(pattern)
-  if (!patternUrl || hasAmbiguousUrlPath(candidate)) {
+  if (!patternUrl) {
     return false
   }
 
+  const urlCandidate = URL.parse(candidate)
+  if (!urlCandidate) return false
+
   return (
-    matchComponent(patternUrl.protocol, candidate.protocol, false)
-    && matchComponent(patternUrl.username, candidate.username)
-    && matchComponent(patternUrl.password, candidate.password)
-    && matchComponent(patternUrl.hostname, candidate.hostname, false)
-    && matchComponent(patternUrl.port, candidate.port)
-    && matchComponent(patternUrl.pathname, candidate.pathname)
-    && matchComponent(patternUrl.search, candidate.search)
-    && matchComponent(patternUrl.hash, candidate.hash)
+    matchComponent(patternUrl.protocol, urlCandidate.protocol, false)
+    && matchComponent(patternUrl.username, urlCandidate.username)
+    && matchComponent(patternUrl.password, urlCandidate.password)
+    && matchComponent(patternUrl.hostname, urlCandidate.hostname, false)
+    && matchComponent(patternUrl.port, urlCandidate.port)
+    && matchComponent(patternUrl.pathname, urlCandidate.pathname)
+    && matchComponent(patternUrl.search, urlCandidate.search)
+    && matchComponent(patternUrl.hash, urlCandidate.hash)
   )
 }
 
-export function domainIsWildcardMatch(pattern: string, candidate: URL) {
+export function domainIsWildcardMatch(pattern: string, candidate: string) {
+  if (hasAmbiguousUrl(candidate)) return false
+
   const patternUrl = urlFromWildcardDomain(pattern)
-  if (!patternUrl || hasAmbiguousUrlPath(candidate)) {
+  if (!patternUrl) {
     return false
   }
 
@@ -184,15 +227,18 @@ export function domainIsWildcardMatch(pattern: string, candidate: URL) {
     patternUrl.port = '*'
   }
 
+  const urlCandidate = URL.parse(candidate)
+  if (!urlCandidate) return false
+
   return (
-    matchComponent(patternUrl.hostname, candidate.hostname, false)
-    && matchComponent(patternUrl.port, candidate.port)
-    && matchComponent(patternUrl.pathname, candidate.pathname)
+    matchComponent(patternUrl.hostname, urlCandidate.hostname, false)
+    && matchComponent(patternUrl.port, urlCandidate.port)
+    && matchComponent(patternUrl.pathname, urlCandidate.pathname)
   )
 }
 
 /**
- * If input is a valid redirect (supporting wildcards) returns true. Otherwise throws an error with
+ * If input is a valid redirect (supporting wildcards) returns it. Otherwise throws an error with
  * message explaining why it is not
  */
 export function wildcardRedirect(input: string) {
@@ -200,6 +246,10 @@ export function wildcardRedirect(input: string) {
 
   if (!uri) {
     throw new TypeError('Invalid.')
+  }
+
+  if (hasAmbiguousUrl(input)) {
+    throw new TypeError('Has ambiguous URL.')
   }
 
   // redirect_uri must not include hash
@@ -215,7 +265,25 @@ export function wildcardRedirect(input: string) {
   return uri
 }
 
-export function isValidWildcardRedirect(input: string) {
+export function wildcardDomain(input: string) {
+  const uri = urlFromWildcardDomain(input)
+
+  if (!uri) {
+    throw new TypeError('Invalid.')
+  }
+
+  if (hasAmbiguousUrl(cleanWildcardDomainInput(input))) {
+    throw new TypeError('Has ambiguous URL path.')
+  }
+
+  if (uri.search || uri.hash || uri.password || uri.username) {
+    throw new TypeError('Has query, fragment, or credentials.')
+  }
+
+  return uri
+}
+
+export function isValidWildcardRedirect(input: string): boolean {
   try {
     wildcardRedirect(input)
     return true
@@ -249,12 +317,9 @@ export function validateWildcardRedirects(inputs: string[]) {
   }
 }
 
-export function isValidWildcardDomain(input: string) {
+export function isValidWildcardDomain(input: string): boolean {
   try {
-    const url = urlFromWildcardDomain(input)
-    if (!url || url.search || url.hash || url.password || url.username) {
-      return false
-    }
+    wildcardDomain(input)
     return true
   } catch (_e) {
     return false

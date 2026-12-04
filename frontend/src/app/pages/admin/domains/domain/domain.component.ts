@@ -10,11 +10,11 @@ import { CommonModule } from '@angular/common'
 import { MaterialModule } from '../../../../material-module'
 import { ValidationErrorPipe } from '../../../../pipes/ValidationErrorPipe'
 import { stringCompare, type Nullable } from '@shared/utils'
-import { isValidWildcardDomain } from '@shared/url'
 import type { ProxyAuthResponse } from '@shared/api-response/admin/ProxyAuthResponse'
 import { MatDialog } from '@angular/material/dialog'
 import { ConfirmComponent } from '../../../../dialogs/confirm/confirm.component'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { isValidWildcardDomainControl } from '../../../../validators/validators'
 
 @Component({
   selector: 'app-domain',
@@ -42,12 +42,7 @@ export class DomainComponent implements OnInit {
   public form = new FormGroup({
     domain: new FormControl<string | null>(null, [
       Validators.required,
-      (c) => {
-        if (!isValidWildcardDomain(c.value as string)) {
-          return { invalid: 'Must be a valid domain with optional path, supports wildcard (*)' }
-        }
-        return null
-      },
+      isValidWildcardDomainControl,
     ]),
     groups: new FormControl<string[]>([], { nonNullable: true }),
     maxSessionLength: new FormControl<number | null>(null, [Validators.min(5), Validators.max(525600)]),

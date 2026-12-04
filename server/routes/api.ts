@@ -40,36 +40,13 @@ router.get('/authz/forward-auth', getUserByBasicAuth, async (req: Request, res) 
   const proto = req.get('x-forwarded-proto')
   const host = req.get('x-forwarded-host')
   const path = req.get('x-forwarded-uri')
-  const url = proto && host ? URL.parse(`${proto}://${host}${path ?? ''}`) : null
-  if (!url) {
-    logger({
-      level: 'error',
-      message: 'Invalid x-forwarded headers in ProxyAuth Domain request.',
-      errors: [{
-        message: 'X-Forwarded-* headers in a ProxyAuth Domain request were not properly set.',
-      }],
-    })
-    res.sendStatus(400)
-    return
-  }
-  await proxyAuth(url, 'forward-auth', req, res)
+  const rawUrl = proto && host ? `${proto}://${host}${path ?? ''}` : null
+  await proxyAuth(rawUrl, 'forward-auth', req, res)
 })
 
 router.get('/authz/auth-request', getUserByBasicAuth, async (req: Request, res) => {
   const headerUrl = req.get('x-original-url')
-  const url = headerUrl ? URL.parse(headerUrl) : null
-  if (!url) {
-    logger({
-      level: 'error',
-      message: 'Invalid X-Original-Url header in ProxyAuth Domain request.',
-      errors: [{
-        message: 'X-Original-Url header in a ProxyAuth Domain request was not properly set.',
-      }],
-    })
-    res.sendStatus(400)
-    return
-  }
-  await proxyAuth(url, 'auth-request', req, res)
+  await proxyAuth(headerUrl, 'auth-request', req, res)
 })
 
 router.get('/cb',
@@ -114,8 +91,11 @@ router.get('/proxyauth_cb',
       return
     }
 
-    const proxyAuthURL = typeof proxyauth_url === 'string' ? URL.parse(proxyauth_url) : null
-    if (!proxyAuthURL || !sessionDomainReaches(proxyAuthURL.hostname) || !(await getProxyAuthWithCache(proxyAuthURL))) {
+    const proxyAuthURL = proxyauth_url ? URL.parse(proxyauth_url) : null
+    if (!proxyauth_url
+      || !proxyAuthURL
+      || !sessionDomainReaches(proxyAuthURL.hostname)
+      || !(await getProxyAuthWithCache(proxyauth_url))) {
       logger({
         level: 'error',
         message: 'Invalid proxyauth_url query parameter in ProxyAuth callback.',

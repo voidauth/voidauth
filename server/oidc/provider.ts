@@ -8,7 +8,7 @@ import { getCookieKeys, getJWKs, makeKeysValid } from '../db/key'
 import { interactionPolicy } from 'oidc-provider'
 import { isExpired, isUnapproved, isUnverifiedEmail, loginFactors, type amrFactor } from '@shared/user'
 import assert from 'assert'
-import { hasAmbiguousUrlPath, hrefIsWildcardMatch, wildcardRedirect } from '@shared/url'
+import { hasAmbiguousUrl, hrefIsWildcardMatch, wildcardRedirect } from '@shared/url'
 import type { IncomingMessage, ServerResponse } from 'http'
 import { getProxyAuthWithCache } from '../db/proxyAuth'
 import { RESPONSE_TYPES } from '@shared/api-request/admin/ClientUpsert'
@@ -190,8 +190,7 @@ consentPromptPolicy.checks.add(new Check('client_mfa_required',
     if (oidc.client?.clientId === 'proxyauth_internal_client') {
       const redirectURL = typeof oidc.params?.redirect_uri === 'string' ? URL.parse(oidc.params.redirect_uri) : null
       const proxyAuthURLParam = redirectURL?.searchParams.get('proxyauth_url')
-      const proxyAuthURL = proxyAuthURLParam ? URL.parse(proxyAuthURLParam) : null
-      const domain = proxyAuthURL && await getProxyAuthWithCache(proxyAuthURL)
+      const domain = proxyAuthURLParam ? await getProxyAuthWithCache(proxyAuthURLParam) : null
       if (domain?.mfaRequired) {
         mfaRequired = true
       }
@@ -227,11 +226,11 @@ consentPromptPolicy.checks.add(new Check('proxyauth_url_invalid',
       let errorName = 'proxyauth_url_invalid'
       let errorMessage = ''
       let status = 400
-      if (!proxyAuthURL) {
+      if (!proxyAuthURLParam || !proxyAuthURL) {
         errorMessage = 'No redirect url provided'
       } else if (!sessionDomainReaches(proxyAuthURL.hostname)) {
         errorMessage = 'Session domain does not reach redirect url'
-      } else if (!(await getProxyAuthWithCache(proxyAuthURL))) {
+      } else if (!(await getProxyAuthWithCache(proxyAuthURLParam))) {
         errorName = 'proxyauth_domain_no_match'
         errorMessage = 'Forbidden: no ProxyAuth domain matches redirect url'
         status = 403
@@ -322,7 +321,7 @@ async function getNextConfig() {
         enabled: false,
       },
       rpInitiatedLogout: {
-      // custom logout question page
+        // custom logout question page
         logoutSource: (ctx, _form) => {
         // parse out secret value so static frontend can use
           const secret = ctx.oidc.session?.state?.secret
@@ -574,15 +573,14 @@ async function createProvider(): Promise<Provider> {
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const { redirectUriAllowed, postLogoutRedirectUriAllowed } = nextProvider.Client.prototype
   nextProvider.Client.prototype.redirectUriAllowed = function newRedirectUriAllowed(redirectUri) {
-    const redirectURL = URL.parse(redirectUri)
+    if (hasAmbiguousUrl(redirectUri)) {
+      return false
+    }
 
+    const redirectURL = URL.parse(redirectUri)
     if (!redirectURL) {
       // Call the default redirectUriAllowed function
       return redirectUriAllowed.call(this, redirectUri)
-    }
-
-    if (hasAmbiguousUrlPath(redirectURL)) {
-      return false
     }
 
     if (Provider.ctx?.oidc.params?.client_id === 'auth_internal_client') {
@@ -603,7 +601,7 @@ async function createProvider(): Promise<Provider> {
 
     // Check if any client redirectUris are a wildcard match
     if (this.redirectUris?.some((r: string) => {
-      return r.includes('*') && hrefIsWildcardMatch(r, redirectURL)
+      return r.includes('*') && hrefIsWildcardMatch(r, redirectUri)
     })) {
       return true
     }
@@ -612,10 +610,13 @@ async function createProvider(): Promise<Provider> {
     return redirectUriAllowed.call(this, redirectUri)
   }
   nextProvider.Client.prototype.postLogoutRedirectUriAllowed = function newPostLogoutRedirectUriAllowed(postLogoutRedirectUri: string) {
+    if (hasAmbiguousUrl(postLogoutRedirectUri)) {
+      return false
+    }
+
     // Check if any client postLogoutRedirectUris are a wildcard match
-    const postLogoutRedirectURL = URL.parse(postLogoutRedirectUri)
-    if (postLogoutRedirectURL && this.postLogoutRedirectUris?.some((r: string) => {
-      return r.includes('*') && hrefIsWildcardMatch(r, postLogoutRedirectURL)
+    if (postLogoutRedirectUri && this.postLogoutRedirectUris?.some((r: string) => {
+      return r.includes('*') && hrefIsWildcardMatch(r, postLogoutRedirectUri)
     })) {
       return true
     }
