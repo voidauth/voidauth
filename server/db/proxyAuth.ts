@@ -9,7 +9,7 @@ import { TABLES } from '@shared/db'
 let proxyAuthCache: Pick<ProxyAuthResponse, 'domain' | 'mfaRequired' | 'groups' | 'maxSessionLength'>[] = []
 let proxyAuthCacheExpires: number = 0
 
-export async function getProxyAuthWithCache(url: URL) {
+export async function getProxyAuthWithCache(url: string) {
   if (proxyAuthCacheExpires < new Date().getTime()) {
     proxyAuthCache = await getProxyAuths()
 

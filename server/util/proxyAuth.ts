@@ -6,17 +6,40 @@ import { ADMIN_GROUP, REDIRECT_PATHS } from '@shared/constants'
 import { loginFactors } from '@shared/user'
 import { getSession } from '../oidc/provider'
 import { logger } from './logger'
-import { convertUrlToDomain, hasAmbiguousUrlPath } from '@shared/url'
+import { convertUrlToDomain, hasAmbiguousUrl } from '@shared/url'
 
 // proxy auth common
-export async function proxyAuth(url: URL, method: 'forward-auth' | 'auth-request', req: Request, res: Response) {
-  const formattedUrl = convertUrlToDomain(url)
-  const redirCode = method === 'auth-request' ? 401 : 302
+export async function proxyAuth(rawUrl: string | null | undefined, method: 'forward-auth' | 'auth-request', req: Request, res: Response) {
+  const url = rawUrl ? URL.parse(rawUrl) : null
+  if (!rawUrl || !url) {
+    if (method === 'forward-auth') {
+      logger({
+        level: 'error',
+        message: 'Invalid x-forwarded headers in ProxyAuth Domain request.',
+        errors: [{
+          message: 'X-Forwarded-* headers in a ProxyAuth Domain request were not properly set.',
+        }],
+      })
+    } else {
+      logger({
+        level: 'error',
+        message: 'Invalid X-Original-Url header in ProxyAuth Domain request.',
+        errors: [{
+          message: 'X-Original-Url header in a ProxyAuth Domain request was not properly set.',
+        }],
+      })
+    }
+    res.sendStatus(400)
+    return
+  }
 
-  if (hasAmbiguousUrlPath(url)) {
+  if (hasAmbiguousUrl(rawUrl)) {
     res.status(400).send({ message: 'Ambiguous path in ProxyAuth request.' })
     return
   }
+
+  const formattedUrl = convertUrlToDomain(url)
+  const redirCode = method === 'auth-request' ? 401 : 302
 
   // should not block access to itself
   const appURL = appUrl()
@@ -43,7 +66,7 @@ export async function proxyAuth(url: URL, method: 'forward-auth' | 'auth-request
 
   // check if user may access url
   // using a short cache
-  const match = await getProxyAuthWithCache(url)
+  const match = await getProxyAuthWithCache(rawUrl)
   if (!match) {
     logger({
       level: 'debug',

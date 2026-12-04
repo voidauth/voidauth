@@ -1,5 +1,5 @@
 import type { AbstractControl } from '@angular/forms'
-import { wildcardRedirect } from '@shared/url'
+import { wildcardDomain, wildcardRedirect } from '@shared/url'
 import zod from 'zod'
 
 export function isValidWebURLControl(control: AbstractControl) {
@@ -49,6 +49,24 @@ export function isValidWildcardRedirectControl(control: AbstractControl<string>)
     }
     try {
       wildcardRedirect(control.value)
+    } catch (e) {
+      return {
+        isValidUrl: e instanceof Error ? e.message : 'Must be valid URL.',
+      }
+    }
+  }
+  return null
+}
+
+export function isValidWildcardDomainControl(control: AbstractControl<string>) {
+  if (typeof control.value === 'string' && control.value) {
+    if (typeof URLPattern === 'undefined') {
+      return {
+        isValidUrl: 'URLPattern API not found, you may need to update your browser.',
+      }
+    }
+    try {
+      wildcardDomain(control.value)
     } catch (e) {
       return {
         isValidUrl: e instanceof Error ? e.message : 'Must be valid URL.',
