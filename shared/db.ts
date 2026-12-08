@@ -21,6 +21,7 @@ export const TABLES = {
   OIDC_GROUP: 'oidc_group',
   TOTP: 'totp',
   TOTP_FAILED_ATTEMPT: 'totp_failed_attempt',
+  PASSWORD_FAILED_ATTEMPT: 'password_failed_attempt',
   CUSTOM_CLAIM: 'custom_claim',
   USER_CUSTOM_CLAIM: 'user_custom_claim',
   GROUP_CUSTOM_CLAIM: 'group_custom_claim',
@@ -29,6 +30,7 @@ export const TABLES = {
   CLIENT_LOGO_ASSET: 'client_logo_asset',
 } as const
 
+// Order of tables for migrations, should always be in the order they are created in the database
 export const TABLES_ORDER: ValueOf<typeof TABLES>[] = [
   TABLES.KEY,
   TABLES.FLAG,
@@ -56,6 +58,7 @@ export const TABLES_ORDER: ValueOf<typeof TABLES>[] = [
   TABLES.INVITATION_CUSTOM_CLAIM,
   TABLES.UPLOADED_ASSET,
   TABLES.CLIENT_LOGO_ASSET,
+  TABLES.PASSWORD_FAILED_ATTEMPT,
 ] as const
 
 if (!Object.values(TABLES).every(t => TABLES_ORDER.includes(t))) {
