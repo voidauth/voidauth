@@ -185,43 +185,48 @@ function assignConfigValue(key: keyof Config, value: string | undefined) {
   }
 }
 
-async function registerDockerListener(): Promise<Docker | undefined> {
-  try {
-    const docker = new Docker()
-    const stream = await docker.getEvents({ filters: { type: ['container'], event: ['start', 'stop', 'restart', 'die'] } })
-    stream.on('data', () => {
-      refreshDeclaredClients(docker)
-    })
-    return docker
-  } catch { /* do nothing, docker not initialized */ }
-}
-
-function refreshDeclaredClients(docker: Docker | undefined) {
-  // Use separate map to prevent DECLARED_CLIENTS map from being empty during a container start/stop/restart/etc.
+let dockerConnected: boolean | undefined
+async function refreshDeclaredClients() {
   const clients = new Map<string, ClientResponse>()
 
-  // Inspect docker container labels to find OIDC client configs
-  if (docker !== undefined) {
-    docker.listContainers(async (_err, containers) => {
-      if (!containers) return
+  try {
+    const docker = new Docker()
+    // Inspect docker container labels to find OIDC client configs
+    const containers = await docker.listContainers()
+    for (const { Id } of containers) {
+      try {
+        const info = await docker.getContainer(Id).inspect()
+        if (!info.State.Running || info.Config.Labels['voidauth.enable'] !== 'true') continue
 
-      for (const { Id } of containers) {
-        try {
-          const info = await docker.getContainer(Id).inspect()
-          if (!info.State.Running || info.Config.Labels['voidauth.enable'] !== 'true') continue
-
-          for (const [rawKey, value] of Object.entries(info.Config.Labels)) {
-            const key = rawKey.toLowerCase()
-            if (!key.startsWith('voidauth.oidc.')) continue
-            const [, , client_id, variable] = key.split('.', 4)
-            if (!client_id || !variable) continue
-            registerClientVariable(clients, client_id, variable, value, 'label')
-          }
-        } catch {
-          // Ignore errors
+        for (const [rawKey, value] of Object.entries(info.Config.Labels)) {
+          const key = rawKey.toLowerCase()
+          if (!key.startsWith('voidauth.oidc.')) continue
+          const [, , client_id, variable] = key.split('.', 4)
+          if (!client_id || !variable) continue
+          registerClientVariable(clients, client_id, variable, value, 'label')
         }
+      } catch {
+        // Ignore individual errors
       }
-    })
+    }
+    // Todo: only replace existing docker label clients here
+    if (dockerConnected !== true) {
+      // Log that docker is connected
+      logger({
+        level: 'info',
+        message: `Docker socket found and connected.`,
+      })
+    }
+    dockerConnected = true
+  } catch {
+    if (dockerConnected !== false) {
+      // Log that docker is not connected
+      logger({
+        level: 'info',
+        message: `Docker socket not found or not connected.`,
+      })
+    }
+    dockerConnected = false
   }
 
   // Inspect environment variables to find OIDC client configs
@@ -478,7 +483,18 @@ for (const key of configKeys) {
   }
 }
 
-refreshDeclaredClients(await registerDockerListener())
+let declaredClientUpdateScheduled = true
+void refreshDeclaredClients().finally(() => {
+  declaredClientUpdateScheduled = false
+})
+setInterval (() => {
+  if (!declaredClientUpdateScheduled) {
+    declaredClientUpdateScheduled = true
+    void refreshDeclaredClients().finally(() => {
+      declaredClientUpdateScheduled = false
+    })
+  }
+}, 60000) // one minute
 
 /**
  * Validations and Coercions
