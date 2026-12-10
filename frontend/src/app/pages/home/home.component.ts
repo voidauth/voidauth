@@ -278,7 +278,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   async updatePassword() {
     const dialogRef = this.dialog.open(ConfirmComponent, {
       data: {
-        message: String(this.translateService.instant('settings.dialogs.password-change-sign-out')),
+        message: String(this.translateService.instant('settings.dialogs.sign-out-all-sessions')),
         header: String(this.translateService.instant('settings.sections.security.password.change.label')),
       },
     })
@@ -301,6 +301,29 @@ export class HomeComponent implements OnInit, OnDestroy {
       await this.router.navigate([REDIRECT_PATHS.LOGIN], { replaceUrl: true })
     } catch (_e) {
       this.snackbarService.error(String(this.translateService.instant('settings.messages.password-update-failed')))
+    } finally {
+      this.spinnerService.hide()
+    }
+  }
+
+  async signOutAllSessions() {
+    const dialogRef = this.dialog.open(ConfirmComponent, {
+      data: {
+        message: String(this.translateService.instant('settings.dialogs.sign-out-all-sessions')),
+        header: String(this.translateService.instant('settings.sections.security.sessions.sign-out.label')),
+      },
+    })
+
+    if (!await firstValueFrom(dialogRef.afterClosed())) {
+      return
+    }
+
+    try {
+      this.spinnerService.show()
+      await this.userService.signOutAllSessions()
+      await this.router.navigate([REDIRECT_PATHS.LOGIN], { replaceUrl: true })
+    } catch (_e) {
+      this.snackbarService.error(String(this.translateService.instant('settings.messages.sessions-sign-out-failed')))
     } finally {
       this.spinnerService.hide()
     }
