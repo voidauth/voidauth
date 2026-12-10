@@ -392,6 +392,7 @@
       "account-delete-failed": "Could not delete account."
     },
     "dialogs": {
+      "password-change-sign-out": "Changing your password will sign out all active sessions on your account, including this one. You will need to sign in again with your new password. Continue?",
       "delete-passkey": "Are you sure you want to delete this Passkey?",
       "delete-all-passkeys": "Are you sure you want to delete all of your account Passkeys? Previously enabled services like FaceID, Windows Hello, TouchID, etc. will stop working.",
       "remove-password": "Are you sure you want to remove your account password? You will have to login with a Passkey, FaceID, Windows Hello, etc. until you set a password again.",

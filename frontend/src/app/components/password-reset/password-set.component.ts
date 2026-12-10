@@ -14,7 +14,6 @@ import { TranslatePipe } from '@ngx-translate/core'
   styleUrl: './password-set.component.scss',
 })
 export class PasswordSetComponent {
-  oldPassword = input<FormControl<string | null>>()
   newPassword = input.required<FormControl<string | null>>()
   confirmPassword = input.required<FormControl<string | null>>()
 

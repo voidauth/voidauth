@@ -7,7 +7,6 @@ import appConfig from '../util/config'
 import { createEmailVerification } from './interaction'
 import { updatePasswordValidator } from '@shared/api-request/UpdatePassword'
 import type { User } from '@shared/db/User'
-import { checkPasswordHash } from '../db/user'
 import { endUserSessions } from '../oidc/provider'
 import { deleteUserPasskey, deleteUserPasskeys, getUserPasskeys, getUserPasskeysResponse } from '../db/passkey'
 import type { OIDCPayload } from '@shared/db/OIDCPayload'
@@ -202,19 +201,15 @@ userRouter.patch('/password',
       return
     }
 
-    const { oldPassword, newPassword } = req.body
+    const { newPassword } = req.body
 
     if (passwordStrength(newPassword).score < appConfig.PASSWORD_STRENGTH) {
       res.status(422).send({ message: 'Password is not strong enough.' })
       return
     }
 
-    if (user.hasPassword && (!oldPassword || !await checkPasswordHash(user.id, oldPassword))) {
-      res.sendStatus(401)
-      return
-    }
-
     await db().table<User>(TABLES.USER).update({ passwordHash: argon2.hash(newPassword) }).where({ id: user.id })
+    await endUserSessions(user.id)
     res.send()
   })
 

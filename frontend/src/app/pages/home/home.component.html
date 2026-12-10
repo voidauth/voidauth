@@ -122,7 +122,6 @@
     <form [formGroup]="passwordForm">
       <app-password-set
         style="width: 100%; margin-top: 0px"
-        [oldPassword]="user?.hasPassword ? passwordForm.controls.oldPassword : undefined"
         [newPassword]="passwordForm.controls.newPassword"
         [confirmPassword]="passwordForm.controls.confirmPassword"
       >
