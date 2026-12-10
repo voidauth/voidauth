@@ -274,6 +274,8 @@ export class UpsertClientComponent implements OnInit {
       }
 
       this.form.controls.client_id.disable()
+    } else {
+      this.generateClientID()
     }
   }
 
