@@ -25,6 +25,9 @@ import type { TableColumn } from '../admin/clients/clients.component'
 import { MatSort } from '@angular/material/sort'
 import { CommonModule } from '@angular/common'
 import { LooseAsyncPipe } from '../../pipes/LooseAsyncPipe'
+import { Router } from '@angular/router'
+import { firstValueFrom } from 'rxjs'
+import { REDIRECT_PATHS } from '@shared/constants'
 
 @Component({
   selector: 'app-home',
@@ -67,13 +70,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   public passwordForm = new FormGroup(
     {
-      oldPassword: new FormControl<string>(
-        {
-          value: '',
-          disabled: false,
-        },
-        [],
-      ),
       newPassword: new FormControl<string>(
         {
           value: '',
@@ -146,6 +142,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   private spinnerService = inject(SpinnerService)
   passkeyService = inject(PasskeyService)
   private dialog = inject(MatDialog)
+  private router = inject(Router)
 
   async ngOnInit() {
     this.passkeySort().active = 'createdAt'
@@ -202,11 +199,6 @@ export class HomeComponent implements OnInit, OnDestroy {
         email: this.user.email,
       })
       this.passwordForm.reset()
-
-      if (this.user.hasPassword) {
-        this.passwordForm.controls.oldPassword.addValidators(Validators.required)
-        this.passwordForm.controls.oldPassword.updateValueAndValidity()
-      }
     } finally {
       this.spinnerService.hide()
     }
@@ -284,21 +276,54 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   async updatePassword() {
+    const dialogRef = this.dialog.open(ConfirmComponent, {
+      data: {
+        message: String(this.translateService.instant('settings.dialogs.sign-out-all-sessions')),
+        header: String(this.translateService.instant('settings.sections.security.password.change.label')),
+      },
+    })
+
+    if (!await firstValueFrom(dialogRef.afterClosed())) {
+      return
+    }
+
     try {
       this.spinnerService.show()
-      const { oldPassword, newPassword } = this.passwordForm.getRawValue()
+      const { newPassword } = this.passwordForm.getRawValue()
       if (!newPassword) {
         throw new Error('Password missing.')
       }
 
       await this.userService.updatePassword({
-        oldPassword: oldPassword,
         newPassword: newPassword,
       })
       this.snackbarService.message(String(this.translateService.instant('settings.messages.password-updated')))
-      await this.loadUser()
+      await this.router.navigate([REDIRECT_PATHS.LOGIN], { replaceUrl: true })
     } catch (_e) {
       this.snackbarService.error(String(this.translateService.instant('settings.messages.password-update-failed')))
+    } finally {
+      this.spinnerService.hide()
+    }
+  }
+
+  async signOutAllSessions() {
+    const dialogRef = this.dialog.open(ConfirmComponent, {
+      data: {
+        message: String(this.translateService.instant('settings.dialogs.sign-out-all-sessions')),
+        header: String(this.translateService.instant('settings.sections.security.sessions.sign-out.label')),
+      },
+    })
+
+    if (!await firstValueFrom(dialogRef.afterClosed())) {
+      return
+    }
+
+    try {
+      this.spinnerService.show()
+      await this.userService.signOutAllSessions()
+      await this.router.navigate([REDIRECT_PATHS.LOGIN], { replaceUrl: true })
+    } catch (_e) {
+      this.snackbarService.error(String(this.translateService.instant('settings.messages.sessions-sign-out-failed')))
     } finally {
       this.spinnerService.hide()
     }

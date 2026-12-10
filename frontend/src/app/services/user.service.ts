@@ -71,6 +71,10 @@ export class UserService {
     return firstValueFrom(this.http.patch<null>('/api/user/password', passwordUpdate))
   }
 
+  async signOutAllSessions() {
+    return firstValueFrom(this.http.delete<null>('/api/user/sessions'))
+  }
+
   async getPasskeys() {
     return firstValueFrom(this.http.get<PasskeyResponse[]>('/api/user/passkeys'))
   }

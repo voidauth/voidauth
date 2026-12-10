@@ -10,7 +10,7 @@ export const standardRateLimit = rateLimit({
   legacyHeaders: false,
 })
 
-// Sensitive Rate Limit, 1 per second over 1 minute window
+// Sensitive Rate Limit, default 1 per second over 1 minute window
 //  for sensitive endpoints to limit exposure to DDOS vulnerable endpoints
 //  especially those that modify the database or are hardware intensive
 const sensitiveRateWindowS = 1 * 60 // 1 minute

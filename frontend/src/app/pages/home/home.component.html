@@ -122,7 +122,6 @@
     <form [formGroup]="passwordForm">
       <app-password-set
         style="width: 100%; margin-top: 0px"
-        [oldPassword]="user?.hasPassword ? passwordForm.controls.oldPassword : undefined"
         [newPassword]="passwordForm.controls.newPassword"
         [confirmPassword]="passwordForm.controls.confirmPassword"
       >
@@ -249,6 +248,9 @@
   <mat-card-content>
     <form>
       <mat-card-actions>
+        <button mat-flat-button type="button" (click)="signOutAllSessions()">
+          {{ "settings.sections.security.sessions.sign-out.label" | translate }}
+        </button>
         <span
           [matTooltip]="
             !user?.hasPassword

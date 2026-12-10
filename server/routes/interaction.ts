@@ -63,6 +63,7 @@ import { TABLES } from '@shared/db'
 import type { InvitationCustomClaim, UserCustomClaim } from '@shared/db/CustomClaim'
 import { updatePasskeyPromptValidator } from '@shared/api-request/UpdatePasskeyPrompt'
 import { transferInvitationAvatar } from '../db/avatar'
+import { getPasswordLockoutUntil, recordPasswordFailure } from '../db/passwordAttempt'
 
 export const router = Router()
 
@@ -814,8 +815,14 @@ router.post('/login',
       return
     }
 
+    if (await getPasswordLockoutUntil(user.id)) {
+      res.sendStatus(401)
+      return
+    }
+
     // check user password
     if (!await checkPasswordHash(user.id, password)) {
+      await recordPasswordFailure(user.id)
       res.sendStatus(401)
       return
     }
