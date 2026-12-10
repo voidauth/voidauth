@@ -299,6 +299,11 @@
             "label": "Change Password"
           }
         },
+        "sessions": {
+          "sign-out": {
+            "label": "Sign Out All Sessions"
+          }
+        },
         "passkeys": {
           "title": "Passkeys",
           "noPasskeys": "You have no registered passkeys.",
@@ -377,6 +382,7 @@
       "avatar-remove-failed": "Could not remove avatar.",
       "password-updated": "Password updated.",
       "password-update-failed": "Could not update password.",
+      "sessions-sign-out-failed": "Could not sign out all sessions.",
       "passkey-registered": "Passkey registered successfully.",
       "passkey-updated": "Passkey updated.",
       "passkey-update-failed": "Could not update Passkey.",
@@ -392,7 +398,7 @@
       "account-delete-failed": "Could not delete account."
     },
     "dialogs": {
-      "password-change-sign-out": "Changing your password will sign out all active sessions on your account, including this one. You will need to sign in again with your new password. Continue?",
+      "sign-out-all-sessions": "This will sign out all active sessions on your account, including this one. You will need to sign in again. Continue?",
       "delete-passkey": "Are you sure you want to delete this Passkey?",
       "delete-all-passkeys": "Are you sure you want to delete all of your account Passkeys? Previously enabled services like FaceID, Windows Hello, TouchID, etc. will stop working.",
       "remove-password": "Are you sure you want to remove your account password? You will have to login with a Passkey, FaceID, Windows Hello, etc. until you set a password again.",

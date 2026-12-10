@@ -248,6 +248,9 @@
   <mat-card-content>
     <form>
       <mat-card-actions>
+        <button mat-flat-button type="button" (click)="signOutAllSessions()">
+          {{ "settings.sections.security.sessions.sign-out.label" | translate }}
+        </button>
         <span
           [matTooltip]="
             !user?.hasPassword

@@ -213,6 +213,17 @@ userRouter.patch('/password',
     res.send()
   })
 
+userRouter.delete('/sessions', async (req, res) => {
+  const user = req.user
+  if (!user) {
+    res.sendStatus(500)
+    return
+  }
+
+  await endUserSessions(user.id)
+  res.send()
+})
+
 userRouter.get('/apps', async (req, res) => {
   const user = req.user
   if (!user) {
