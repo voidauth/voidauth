@@ -107,8 +107,6 @@
     },
     "actions": {
       "send": "Saada",
-      "send-again": "Saada uuesti",
-      "create-again": "Loo uuesti",
       "create": "Loo"
     },
     "title": "Unustasid parooli?"
@@ -124,7 +122,6 @@
     "alpha-num-underscore-only": "Lubatud on ainult A-Z, 0-9 ja _"
   },
   "logout": {
-    "title": "Logi välja",
     "info": {
       "logout-question": "Kas soovid välja logida?"
     },
@@ -512,7 +509,6 @@
     "password-input": {
       "labels": {
         "new-password": "Uus parool",
-        "old-password": "Vana parool",
         "confirm-password": "Kinnita parool"
       }
     },
