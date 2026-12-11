@@ -186,15 +186,9 @@
     },
     "actions": {
       "send": "Отправить",
-      "send-again": "Повторить отправку",
-      "create-again": "Создать заново",
       "create": "Создать"
     },
-    "title": "Забыли пароль",
-    "messages": {
-      "link-sent": "Ссылка для сброса пароля отправлена.",
-      "link-not-sent": "Ссылка для сброса пароля создана, но отправить её не удалось."
-    }
+    "title": "Забыли пароль"
   },
   "form-errors": {
     "required": "Обязательно.",
@@ -207,7 +201,6 @@
     "alpha-num-underscore-only": "Разрешены только символы A-Z,0-9,и _"
   },
   "logout": {
-    "title": "Выйти",
     "info": {
       "logout-question": "Вы точно хотите выйти?"
     },
@@ -370,7 +363,6 @@
       "profile-update-failed": "Не удалось обновить профиль.",
       "avatar-invalid-file": "Выберите изображение PNG, JPEG или WebP размером до 2 МБ.",
       "avatar-update-failed": "Не удалось обновить аватар.",
-      "avatar-remove-failed": "Не удалось удалить аватар.",
       "password-updated": "Пароль изменён.",
       "password-update-failed": "Не удалось изменить пароль.",
       "passkey-registered": "Ключ безопасности зарегистрирован.",
@@ -415,9 +407,7 @@
           "remove": "Удалить аватар"
         },
         "messages": {
-          "invalid-file": "Выберите изображение PNG, JPEG или WebP размером до 2 МБ.",
-          "update-failed": "Не удалось обновить аватар.",
-          "remove-failed": "Не удалось удалить аватар."
+          "invalid-file": "Выберите изображение PNG, JPEG или WebP размером до 2 МБ."
         }
       },
       "labels": {
@@ -913,15 +903,11 @@
     "password-input": {
       "labels": {
         "new-password": "Новый пароль",
-        "old-password": "Старый пароль",
         "confirm-password": "Повторите новый пароль"
       }
     },
     "totp-input": {
       "title": "Это включит мультифакторную аутентификацию на вашем аккаунте.",
-      "labels": {
-        "secret": "Секретный код:"
-      },
       "text": {
         "enter-token": "Введите токен из приложения-аутентификатора"
       },
