@@ -106,8 +106,6 @@
     },
     "actions": {
       "send": "发送",
-      "send-again": "重新发送",
-      "create-again": "重新创建",
       "create": "创建"
     },
     "title": "忘记密码"
@@ -123,7 +121,6 @@
     "alpha-num-underscore-only": "仅允许 A-Z、0-9 和下划线"
   },
   "logout": {
-    "title": "登出",
     "info": {
       "logout-question": "您确定要登出吗？"
     },
@@ -511,7 +508,6 @@
     "password-input": {
       "labels": {
         "new-password": "新密码",
-        "old-password": "旧密码",
         "confirm-password": "确认密码"
       }
     },

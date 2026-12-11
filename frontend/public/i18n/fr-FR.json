@@ -154,8 +154,6 @@
     },
     "actions": {
       "send": "Envoyer",
-      "send-again": "Renvoyer",
-      "create-again": "Créer à nouveau",
       "create": "Créer"
     },
     "title": "Mot de passe oublié"
@@ -171,7 +169,6 @@
     "alpha-num-underscore-only": "Seuls les caractères A-Z, 0-9 et _ sont autorisés"
   },
   "logout": {
-    "title": "Déconnexion",
     "info": {
       "logout-question": "Voulez-vous vous déconnecter ?"
     },
@@ -606,15 +603,12 @@
     "password-input": {
       "labels": {
         "new-password": "Nouveau mot de passe",
-        "old-password": "Ancien mot de passe",
         "confirm-password": "Confirmer le mot de passe"
       }
     },
     "totp-input": {
       "title": "Cela activera l'authentification multifactorielle sur votre compte.",
-      "labels": {
-        "secret": "Secret :"
-      },
+      "labels": {},
       "text": {
         "enter-token": "Saisissez le jeton de l'authentificateur pour continuer"
       },

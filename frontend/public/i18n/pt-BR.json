@@ -154,8 +154,6 @@
     },
     "actions": {
       "send": "Enviar",
-      "send-again": "Enviar novamente",
-      "create-again": "Criar novamente",
       "create": "Criar"
     },
     "title": "Esqueci a senha"
@@ -171,7 +169,6 @@
     "alpha-num-underscore-only": "Somente A-Z, 0-9 e _ são permitidos"
   },
   "logout": {
-    "title": "Sair",
     "info": {
       "logout-question": "Deseja sair?"
     },
@@ -606,15 +603,12 @@
     "password-input": {
       "labels": {
         "new-password": "Nova senha",
-        "old-password": "Senha antiga",
         "confirm-password": "Confirmar senha"
       }
     },
     "totp-input": {
       "title": "Isso ativará a autenticação multifator na sua conta.",
-      "labels": {
-        "secret": "Segredo:"
-      },
+      "labels": {},
       "text": {
         "enter-token": "Digite o token do autenticador para continuar"
       },

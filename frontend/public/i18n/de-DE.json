@@ -107,8 +107,6 @@
     },
     "actions": {
       "send": "Senden",
-      "send-again": "Erneut senden",
-      "create-again": "Erneut erstellen",
       "create": "Erstellen"
     },
     "title": "Passwort vergessen"
@@ -124,7 +122,6 @@
     "alpha-num-underscore-only": "Nur A-Z, 0-9 und _ sind erlaubt."
   },
   "logout": {
-    "title": "Abmelden",
     "info": {
       "logout-question": "Möchten Sie sich abmelden?"
     },

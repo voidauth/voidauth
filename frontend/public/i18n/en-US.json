@@ -208,7 +208,6 @@
     "alpha-num-underscore-only": "Only A-Z,0-9,and _ allowed"
   },
   "logout": {
-    "title": "Logout",
     "info": {
       "logout-question": "Do you want to log out?"
     },
@@ -284,7 +283,8 @@
               "label": "Update Email"
             }
           }
-        }
+        },
+        "avatar": "User avatar"
       },
       "security": {
         "title": "Security",
@@ -376,7 +376,6 @@
       "profile-update-failed": "Could not update profile.",
       "avatar-invalid-file": "Choose a PNG, JPEG, or WebP image no larger than 2 MB.",
       "avatar-update-failed": "Could not update avatar.",
-      "avatar-remove-failed": "Could not remove avatar.",
       "password-updated": "Password updated.",
       "password-update-failed": "Could not update password.",
       "sessions-sign-out-failed": "Could not sign out all sessions.",
@@ -423,9 +422,7 @@
           "remove": "Remove avatar"
         },
         "messages": {
-          "invalid-file": "Choose a PNG, JPEG, or WebP image no larger than 2 MB.",
-          "update-failed": "Could not update avatar.",
-          "remove-failed": "Could not remove avatar."
+          "invalid-file": "Choose a PNG, JPEG, or WebP image no larger than 2 MB."
         }
       },
       "labels": {
@@ -925,15 +922,12 @@
     "password-input": {
       "labels": {
         "new-password": "New Password",
-        "old-password": "Old Password",
         "confirm-password": "Confirm Password"
       }
     },
     "totp-input": {
       "title": "This will enable Multi-Factor Authentication on your account.",
-      "labels": {
-        "secret": "Secret:"
-      },
+      "labels": {},
       "text": {
         "enter-token": "Enter Token from Authenticator to Continue"
       },
