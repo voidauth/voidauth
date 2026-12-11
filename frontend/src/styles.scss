@@ -253,6 +253,23 @@ a {
   }
 }
 
+mat-list-item.mat-mdc-list-item.mdc-list-item {
+  height: auto;
+  min-height: 48px;
+  padding: 4px 0;
+  padding-right: 16px;
+  margin: 4px 0;
+
+  border-radius: 8px;
+  background-color: var(--mat-sys-surface);
+
+  span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+}
+
 .mdc-button__label {
   display: flex;
   align-items: center;
