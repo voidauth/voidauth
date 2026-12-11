@@ -82,7 +82,11 @@
           @if (!config?.disableFileUploads) {
             <button mat-stroked-button type="button" (click)="avatarFile.click()">
               <mat-icon fontSet="material-icons-round">upload</mat-icon>
-              {{ (avatarUrl ? "admin.common.avatar.actions.replace" : "admin.common.avatar.actions.upload") | translate }}
+              @if (avatarUrl) {
+                {{ "admin.common.avatar.actions.replace" | translate }}
+              } @else {
+                {{ "admin.common.avatar.actions.upload" | translate }}
+              }
             </button>
           }
           @if ((avatarUrl && !removeAvatarSelected()) || selectedAvatar()) {

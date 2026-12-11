@@ -234,9 +234,11 @@ export class HomeComponent implements OnInit, OnDestroy {
       }
       this.snackbarService.message(String(this.translateService.instant('settings.messages.profile-updated')))
     } catch (_e) {
-      this.snackbarService.error(String(this.translateService.instant(
-        hasAvatarChange ? 'settings.messages.avatar-update-failed' : 'settings.messages.profile-update-failed',
-      )))
+      if (hasAvatarChange) {
+        this.snackbarService.error(String(this.translateService.instant('settings.messages.avatar-update-failed')))
+      } else {
+        this.snackbarService.error(String(this.translateService.instant('settings.messages.profile-update-failed')))
+      }
     } finally {
       await this.loadUser()
       this.spinnerService.hide()

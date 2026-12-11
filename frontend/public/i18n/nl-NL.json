@@ -186,15 +186,10 @@
     },
     "actions": {
       "send": "Versturen",
-      "send-again": "Opnieuw versturen",
-      "create-again": "Opnieuw aanmaken",
       "create": "Aanmaken"
     },
     "title": "Wachtwoord vergeten",
-    "messages": {
-      "link-sent": "Link voor wachtwoordherstel verzonden.",
-      "link-not-sent": "Link voor wachtwoordherstel is aangemaakt, maar kon niet worden verzonden."
-    }
+    "messages": {}
   },
   "form-errors": {
     "required": "Vereist.",
@@ -207,7 +202,6 @@
     "alpha-num-underscore-only": "Alleen A-Z, 0-9, en _ toegestaan"
   },
   "logout": {
-    "title": "Uitloggen",
     "info": {
       "logout-question": "Wilt u uitloggen?"
     },
@@ -366,7 +360,6 @@
       "profile-update-failed": "Kan profiel niet bijwerken.",
       "avatar-invalid-file": "Kies een PNG, JPEG of WebP-afbeelding niet groter dan 2 MB.",
       "avatar-update-failed": "Kan avatar niet bijwerken.",
-      "avatar-remove-failed": "Kan avatar niet verwijderen.",
       "password-updated": "Wachtwoord bijgewerkt.",
       "password-update-failed": "Wachtwoord kon niet worden bijgewerkt.",
       "passkey-registered": "Passkey succesvol geregistreerd.",
@@ -411,9 +404,7 @@
           "remove": "Avatar verwijderen"
         },
         "messages": {
-          "invalid-file": "Kies een PNG, JPEG of WebP-afbeelding niet groter dan 2 MB.",
-          "update-failed": "Kan avatar niet bijwerken.",
-          "remove-failed": "Kan avatar niet verwijderen."
+          "invalid-file": "Kies een PNG, JPEG of WebP-afbeelding niet groter dan 2 MB."
         }
       },
       "labels": {
@@ -907,15 +898,12 @@
     "password-input": {
       "labels": {
         "new-password": "Nieuw wachtwoord",
-        "old-password": "Oud wachtwoord",
         "confirm-password": "Wachtwoord bevestigen"
       }
     },
     "totp-input": {
       "title": "Hierdoor wordt Multi-Factor Authenticatie op uw account ingeschakeld.",
-      "labels": {
-        "secret": "Geheim:"
-      },
+      "labels": {},
       "text": {
         "enter-token": "Voer de token van de authenticator in om door te gaan"
       },

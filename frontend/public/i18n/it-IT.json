@@ -186,15 +186,10 @@
     },
     "actions": {
       "send": "Invia",
-      "send-again": "Invia di nuovo",
-      "create-again": "Crea di nuovo",
       "create": "Crea"
     },
     "title": "Password dimenticata",
-    "messages": {
-      "link-sent": "Link di reimpostazione password inviato.",
-      "link-not-sent": "Link di reimpostazione password creato, ma non è stato possibile inviarlo."
-    }
+    "messages": {}
   },
   "form-errors": {
     "required": "Obbligatorio.",
@@ -207,7 +202,6 @@
     "alpha-num-underscore-only": "Sono consentiti solo A-Z, 0-9 e _"
   },
   "logout": {
-    "title": "Esci",
     "info": {
       "logout-question": "Vuoi uscire?"
     },
@@ -370,7 +364,6 @@
       "profile-update-failed": "Impossibile aggiornare il profilo.",
       "avatar-invalid-file": "Scegli un'immagine PNG, JPEG o WebP non più grande di 2 MB.",
       "avatar-update-failed": "Impossibile aggiornare l'avatar.",
-      "avatar-remove-failed": "Impossibile rimuovere l'avatar.",
       "password-updated": "Password aggiornata.",
       "password-update-failed": "Impossibile aggiornare la password.",
       "passkey-registered": "Passkey registrata correttamente.",
@@ -415,9 +408,7 @@
           "remove": "Rimuovi avatar"
         },
         "messages": {
-          "invalid-file": "Scegli un'immagine PNG, JPEG o WebP non più grande di 2 MB.",
-          "update-failed": "Impossibile aggiornare l'avatar.",
-          "remove-failed": "Impossibile rimuovere l'avatar."
+          "invalid-file": "Scegli un'immagine PNG, JPEG o WebP non più grande di 2 MB."
         }
       },
       "labels": {
@@ -914,15 +905,12 @@
     "password-input": {
       "labels": {
         "new-password": "Nuova password",
-        "old-password": "Vecchia password",
         "confirm-password": "Conferma password"
       }
     },
     "totp-input": {
       "title": "Questo attiverà l'autenticazione a più fattori sul tuo account.",
-      "labels": {
-        "secret": "Secret:"
-      },
+      "labels": {},
       "text": {
         "enter-token": "Inserisci il codice dell'autenticatore per continuare"
       },
