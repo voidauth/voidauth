@@ -20,7 +20,7 @@ import { AsyncPipe } from '@angular/common'
 })
 export class ForgotPasswordComponent implements OnInit {
   config?: ConfigResponse
-  emailSent: boolean = false
+  requestSent = false
 
   public form = new FormGroup({
     input: new FormControl<string>(
@@ -50,24 +50,13 @@ export class ForgotPasswordComponent implements OnInit {
         throw new Error('Invalid email or username.')
       }
 
-      const result = await this.authService.sendPasswordReset(input)
-      this.emailSent = result.emailSent
-
-      this.snackbarService.message(
-        this.emailSent
-          ? String(this.translateService.instant('forgot-password.messages.link-sent'))
-          : String(this.translateService.instant('forgot-password.messages.link-not-sent')),
-      )
+      await this.authService.sendPasswordReset(input)
+      this.requestSent = true
+      this.form.controls.input.disable()
     } catch (e) {
       let shownError: string | null = null
 
       if (e instanceof HttpErrorResponse) {
-        const status = e.status
-
-        if (status === 404) {
-          shownError = String(this.translateService.instant('components.common.messages.user-not-found'))
-        }
-
         shownError ??= e.error?.message
       } else {
         shownError ??= (e as Error).message

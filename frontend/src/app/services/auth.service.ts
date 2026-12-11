@@ -6,7 +6,6 @@ import type { LoginUser } from '@shared/api-request/LoginUser'
 import type { VerifyUserEmail } from '@shared/api-request/VerifyUserEmail'
 import type { Redirect } from '@shared/api-response/Redirect'
 import type { ConsentDetails } from '@shared/api-response/ConsentDetails'
-import type { SendPasswordResetResponse } from '@shared/api-response/SendPasswordResetResponse'
 import type { ResetPassword } from '@shared/api-request/ResetPassword'
 import { type RegistrationResponseJSON, type PublicKeyCredentialCreationOptionsJSON, WebAuthnError } from '@simplewebauthn/browser'
 import type { RegisterTotpResponse } from '@shared/api-response/RegisterTotpResponse'
@@ -104,7 +103,7 @@ export class AuthService {
   }
 
   async sendPasswordReset(input: string) {
-    return firstValueFrom(this.http.post<SendPasswordResetResponse>('/api/public/send_password_reset', { input }))
+    await firstValueFrom(this.http.post<null>('/api/public/send_password_reset', { input }))
   }
 
   async resetPassword(body: ResetPassword) {

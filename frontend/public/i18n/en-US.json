@@ -190,14 +190,11 @@
     },
     "actions": {
       "send": "Send",
-      "send-again": "Send Again",
-      "create-again": "Create Again",
       "create": "Create"
     },
     "title": "Forgot Password",
     "messages": {
-      "link-sent": "Password reset link sent.",
-      "link-not-sent": "Password reset link created, but could not be sent."
+      "request-processed": "Password reset instructions may have been sent. If you do not receive an email, please contact an administrator."
     }
   },
   "form-errors": {

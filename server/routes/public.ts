@@ -7,7 +7,6 @@ import { getUserById, getUserByInput } from '../db/user'
 import { endUserSessions } from '../oidc/provider'
 import { db } from '../db/db'
 import { TABLES } from '@shared/db'
-import type { SendPasswordResetResponse } from '@shared/api-response/SendPasswordResetResponse'
 import { resetPasswordValidator } from '@shared/api-request/ResetPassword'
 import type { User } from '@shared/db/User'
 import { createPasskey, createPasskeyRegistrationOptions, getRegistrationInfo } from '../util/passkey'
@@ -64,8 +63,9 @@ publicRouter.post('/send_password_reset',
     const { input } = req.body
     const user = await getUserByInput(input)
 
+    // Always return the same response for both existing and unknown accounts.
     if (!user) {
-      res.sendStatus(404)
+      res.send()
       return
     }
 
@@ -73,12 +73,10 @@ publicRouter.post('/send_password_reset',
     const passwordReset = await createPasswordReset(user.id)
 
     // If possible, send email
-    const result: SendPasswordResetResponse = { emailSent: false }
     try {
       const email = user.email
       if (email && SMTP_VERIFIED && (!appConfig.EMAIL_VERIFICATION || user.emailVerified)) {
         await sendPasswordReset(passwordReset, user, email)
-        result.emailSent = true
       }
     } catch (e) {
       logger({
@@ -88,7 +86,7 @@ publicRouter.post('/send_password_reset',
       })
     }
 
-    res.send(result)
+    res.send()
   })
 
 publicRouter.post('/reset_password',
