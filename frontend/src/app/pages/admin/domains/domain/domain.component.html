@@ -64,7 +64,7 @@
           </mat-list-item>
         }
         @if (!form.value.groups?.length) {
-          <mat-list-item> {{ "admin.common.messages.all-users-have-access" | translate }} </mat-list-item>
+          {{ "admin.common.messages.all-users-have-access" | translate }}
         }
       </mat-list>
       @if (form.controls.groups.errors) {

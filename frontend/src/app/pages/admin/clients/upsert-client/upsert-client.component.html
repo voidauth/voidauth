@@ -155,7 +155,7 @@
           </mat-list-item>
         }
         @if (!form.value.groups?.length) {
-          <mat-list-item> {{ "admin.common.messages.all-users-have-access" | translate }} </mat-list-item>
+          {{ "admin.common.messages.all-users-have-access" | translate }}
         }
       </mat-list>
       @if (form.controls.groups.errors) {
@@ -293,9 +293,6 @@
             >
             <div class="redirect-uri">{{ uri }}</div>
           </mat-list-item>
-        }
-        @if (!form.value.redirect_uris?.length) {
-          <mat-list-item> </mat-list-item>
         }
       </mat-list>
       @if (form.controls.redirect_uris.errors) {

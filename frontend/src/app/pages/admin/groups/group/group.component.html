@@ -73,9 +73,6 @@
             <div matListItemTitle>{{ u.username }}</div>
           </mat-list-item>
         }
-        @if (!form.value.users?.length) {
-          <mat-list-item> </mat-list-item>
-        }
       </mat-list>
       @if (form.controls.users.errors) {
         <mat-error style="margin-top: 4px; align-self: start; margin-left: 16px">
