@@ -115,6 +115,10 @@
       "passkey-mfa-only": "Alleen Passkeys die MFA vereisen voldoen aan de MFA-vereisten.",
       "passkey-failed": "Authenticatie met Passkey mislukt.",
       "try-logout": "Er ging iets mis. Probeer uit te loggen in het dropdown menu in de kop."
+    },
+    "reason": {
+      "user": "Inloggen vereist MFA",
+      "client": "Bron vereist MFA"
     }
   },
   "registration": {
@@ -188,7 +192,10 @@
       "send": "Versturen",
       "create": "Aanmaken"
     },
-    "title": "Wachtwoord vergeten"
+    "title": "Wachtwoord vergeten",
+    "messages": {
+      "request-processed": "Instructies voor het opnieuw instellen van het wachtwoord kunnen verzonden zijn. Als u geen e-mail ontvangt, neem dan contact op met een beheerder."
+    }
   },
   "form-errors": {
     "required": "Vereist.",
@@ -248,7 +255,11 @@
     }
   },
   "settings": {
+    "title": "Startpagina",
     "sections": {
+      "apps": {
+        "title": "Apps"
+      },
       "profile": {
         "title": "Profiel",
         "username": {
@@ -272,7 +283,8 @@
               "label": "E-mailadres bijwerken"
             }
           }
-        }
+        },
+        "avatar": "Gebruikersavatar"
       },
       "security": {
         "title": "Beveiliging",
@@ -282,6 +294,11 @@
           },
           "change": {
             "label": "Wachtwoord wijzigen"
+          }
+        },
+        "sessions": {
+          "sign-out": {
+            "label": "Alle sessies afmelden"
           }
         },
         "passkeys": {
@@ -361,6 +378,7 @@
       "avatar-update-failed": "Kan avatar niet bijwerken.",
       "password-updated": "Wachtwoord bijgewerkt.",
       "password-update-failed": "Wachtwoord kon niet worden bijgewerkt.",
+      "sessions-sign-out-failed": "Kon niet alle sessies afmelden.",
       "passkey-registered": "Passkey succesvol geregistreerd.",
       "passkey-updated": "Passkey bijgewerkt.",
       "passkey-update-failed": "Passkey kon niet worden bijgewerkt.",
@@ -376,6 +394,7 @@
       "account-delete-failed": "Kon account niet verwijderen."
     },
     "dialogs": {
+      "sign-out-all-sessions": "Dit zal alle actieve sessies op uw account afmelden, inclusief deze. U moet opnieuw inloggen. Doorgaan?",
       "delete-passkey": "Weet u zeker dat u deze Passkey wilt verwijderen?",
       "delete-all-passkeys": "Weet u zeker dat u al uw Passkeys wilt verwijderen? Eerder ingeschakelde diensten zoals FaceID, Windows Hello, TouchID, etc. zullen niet meer werken.",
       "remove-password": "Weet u zeker dat u uw wachtwoord wilt verwijderen? U moet inloggen met een Passkey, FaceID, Windows Hello, enz. totdat u opnieuw een wachtwoord instelt.",
@@ -480,6 +499,7 @@
       "messages": {
         "load-failed": "Fout bij laden gebruiker.",
         "group-add-failed": "Fout bij toevoegen groep.",
+        "mfa-required-group-warning": "Deze gebruiker moet nog steeds MFA instellen vanwege groep: {{group}}",
         "updated": "Gebruiker bijgewerkt.",
         "update-failed": "Kan gebruiker niet bijwerken.",
         "signed-out": "Gebruiker is uitgelogd.",
@@ -547,13 +567,15 @@
       },
       "checkboxes": {
         "skip-consent": "Toestemming overslaan",
-        "mfa-required": "MFA vereist"
+        "mfa-required": "MFA vereist",
+        "hide-from-home": "Verbergen van startpagina"
       },
       "tooltips": {
         "skip-consent": "Gebruikersbevestiging voor deze app overslaan.",
         "mfa-required": "Gebruikers moeten mfa gebruiken voor toegang tot deze app.",
         "copy-client-id": "Client-ID kopiëren",
-        "copy-secret": "Geheim kopiëren"
+        "copy-secret": "Geheim kopiëren",
+        "hide-from-home": "Verbergt de OIDC App van de startpagina."
       },
       "messages": {
         "client-id-copied": "Client-ID naar klembord gekopieerd.",
@@ -574,6 +596,9 @@
     },
     "domains": {
       "empty-state": "Geen domeinen.",
+      "labels": {
+        "search": "Zoeken"
+      },
       "actions": {
         "create": "ProxyAuth-domein aanmaken"
       },
