@@ -90,6 +90,17 @@ function cleanWildcardDomainInput(input: string) {
   return input
 }
 
+function normalizePath(path: string) {
+  const normalized = path.replace(/%([0-9a-f]{2})/gi, (encoded, hex: string) => {
+    const character = String.fromCharCode(Number.parseInt(hex, 16))
+    return /^[A-Za-z0-9._~ -]$/.test(character) ? character : encoded
+  })
+  if (normalized.includes('%')) {
+    throw new Error('Path contains unsupported encoded characters')
+  }
+  return normalized
+}
+
 export function urlFromWildcardDomain(input: string) {
   input = cleanWildcardDomainInput(input)
 
@@ -103,6 +114,9 @@ export function urlFromWildcardDomain(input: string) {
     url.pathname += '*'
   }
 
+  try {
+    url.pathname = normalizePath(url.pathname)
+  } catch { /* ignore */ }
   url.protocol = ''
   url.href = calcHref(url)
 
@@ -215,7 +229,9 @@ export function hrefIsWildcardMatch(pattern: string, candidate: string) {
 }
 
 export function domainIsWildcardMatch(pattern: string, candidate: string) {
-  if (hasAmbiguousUrl(candidate)) return false
+  if (hasAmbiguousUrl(candidate) || hasAmbiguousUrl(cleanWildcardDomainInput(pattern))) {
+    return false
+  }
 
   const patternUrl = urlFromWildcardDomain(pattern)
   if (!patternUrl) {
@@ -230,10 +246,19 @@ export function domainIsWildcardMatch(pattern: string, candidate: string) {
   const urlCandidate = URL.parse(candidate)
   if (!urlCandidate) return false
 
+  let patternPath: string
+  let candidatePath: string
+  try {
+    patternPath = normalizePath(patternUrl.pathname)
+    candidatePath = normalizePath(urlCandidate.pathname)
+  } catch {
+    return false
+  }
+
   return (
     matchComponent(patternUrl.hostname, urlCandidate.hostname, false)
     && matchComponent(patternUrl.port, urlCandidate.port)
-    && matchComponent(patternUrl.pathname, urlCandidate.pathname)
+    && matchComponent(patternPath, candidatePath)
   )
 }
 
@@ -274,6 +299,12 @@ export function wildcardDomain(input: string) {
 
   if (hasAmbiguousUrl(cleanWildcardDomainInput(input))) {
     throw new TypeError('Has ambiguous URL path.')
+  }
+
+  try {
+    uri.pathname = normalizePath(uri.pathname)
+  } catch {
+    throw new TypeError('Has unsupported path encoding.')
   }
 
   if (uri.search || uri.hash || uri.password || uri.username) {
