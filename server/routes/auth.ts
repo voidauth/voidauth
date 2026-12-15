@@ -28,6 +28,11 @@ authRouter.post('/send_verify_email',
       return
     }
 
+    if (user.emailVerified) {
+      res.status(400).send({ message: 'Email is already verified.' })
+      return
+    }
+
     const sent = await createEmailVerification(user)
     if (!sent) {
       res.status(400).send({ message: 'Verification Email could not be sent.' })
