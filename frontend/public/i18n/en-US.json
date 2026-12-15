@@ -25,6 +25,7 @@
   "app": {
     "loading": "Loading...",
     "navigation": {
+      "home": "Home",
       "profile": "Profile",
       "admin": {
         "oidc-apps": "OIDC Apps",
@@ -256,9 +257,14 @@
   },
   "settings": {
     "title": "Home",
+    "profile-title": "Profile",
+    "actions": {
+      "manage-profile": "Manage Profile"
+    },
     "sections": {
       "apps": {
-        "title": "Apps"
+        "title": "Apps",
+        "none": "You do not have access to any apps yet."
       },
       "profile": {
         "title": "Profile",
