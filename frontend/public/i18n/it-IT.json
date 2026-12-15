@@ -188,8 +188,7 @@
       "send": "Invia",
       "create": "Crea"
     },
-    "title": "Password dimenticata",
-    "messages": {}
+    "title": "Password dimenticata"
   },
   "form-errors": {
     "required": "Obbligatorio.",
@@ -910,7 +909,6 @@
     },
     "totp-input": {
       "title": "Questo attiverà l'autenticazione a più fattori sul tuo account.",
-      "labels": {},
       "text": {
         "enter-token": "Inserisci il codice dell'autenticatore per continuare"
       },
