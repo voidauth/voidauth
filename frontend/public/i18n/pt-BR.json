@@ -608,7 +608,6 @@
     },
     "totp-input": {
       "title": "Isso ativará a autenticação multifator na sua conta.",
-      "labels": {},
       "text": {
         "enter-token": "Digite o token do autenticador para continuar"
       },
