@@ -225,7 +225,29 @@
         }
       </p>
 
+      @if (user?.mfaRequired) {
+        <p style="text-align: center">
+          @if (user.recoveryCodesRemaining === 1) {
+            {{ "settings.sections.security.mfa.recovery-codes.remaining-singular" | translate }}
+          } @else if (user.recoveryCodesRemaining) {
+            {{ "settings.sections.security.mfa.recovery-codes.remaining" | translate: { count: user.recoveryCodesRemaining } }}
+          } @else {
+            {{ "settings.sections.security.mfa.recovery-codes.none" | translate }}
+          }
+        </p>
+      }
+
       <mat-card-actions>
+        @if (user?.mfaRequired) {
+          <button mat-flat-button type="button" (click)="generateRecoveryCodes()">
+            @if (user.recoveryCodesRemaining) {
+              {{ "settings.sections.security.mfa.recovery-codes.regenerate.label" | translate }}
+            } @else {
+              {{ "settings.sections.security.mfa.recovery-codes.generate.label" | translate }}
+            }
+            <mat-icon fontSet="material-icons-round" matSuffix>password</mat-icon>
+          </button>
+        }
         <button mat-flat-button type="button" (click)="addAuthenticator()">
           @if (user?.mfaRequired) {
             {{ "settings.sections.security.mfa.add.label" | translate }}

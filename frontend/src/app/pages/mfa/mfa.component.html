@@ -11,6 +11,7 @@
         }
       </small>
       <app-totp-input
+        #totpInput
         style="width: 100%"
         [uri]="uri()"
         [secret]="secret()"
@@ -36,6 +37,39 @@
           <button mat-flat-button type="button" (click)="passkeyRegister()">
             {{ "mfa.actions.register-passkey" | translate }}
             <mat-icon fontSet="material-icons-round" matSuffix>key</mat-icon>
+          </button>
+        }
+      }
+
+      @if (user?.mfaRequired && user.hasRecoveryCodes) {
+        @if (showRecoveryCode()) {
+          <mat-form-field style="width: 80%; min-width: 200px">
+            <mat-label>{{ "mfa.recovery-code.label" | translate }}</mat-label>
+            <input
+              #recoveryCode
+              matInput
+              type="text"
+              autocomplete="one-time-code"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="64"
+              [disabled]="disabled() || totpInput.lockedCountdown() > 0"
+              (input)="recoveryCodeValue.set(recoveryCode.value)"
+              (keydown.enter)="recoveryCodeVerify(recoveryCode.value)"
+            />
+            <mat-hint>{{ "mfa.recovery-code.hint" | translate }}</mat-hint>
+          </mat-form-field>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="disabled() || totpInput.lockedCountdown() > 0 || !recoveryCodeValue().trim()"
+            (click)="recoveryCodeVerify(recoveryCode.value)"
+          >
+            {{ "mfa.recovery-code.submit" | translate }}
+          </button>
+        } @else {
+          <button mat-button type="button" (click)="showRecoveryCode.set(true)">
+            {{ "mfa.actions.use-recovery-code" | translate }}
           </button>
         }
       }
