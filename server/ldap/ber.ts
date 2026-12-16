@@ -43,13 +43,17 @@ export class BERReader {
       throw new Error(`Expected integer, got 0x${element.tag.toString(16)}`)
     }
 
-    if (element.value.length > MAX_INTEGER_BYTES) {
+    if (!element.value.length || element.value.length > MAX_INTEGER_BYTES) {
       throw new Error('Integer too large')
+    }
+
+    if ((element.value[0] ?? 0) & 0x80) {
+      throw new Error('Negative integers are not supported')
     }
 
     let value = 0
     for (const byte of element.value) {
-      value = (value << 8) | byte
+      value = (value * 256) + byte
     }
 
     return value
@@ -152,14 +156,18 @@ export function berSet(children: Buffer[]) {
 }
 
 function encodeIntegerBytes(value: number) {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error('Integer must be a non-negative safe integer')
+  }
+
   const bytes: number[] = []
   let remaining = value
 
   // add bytes to array until we have no more remaining value
   do {
-    bytes.unshift(remaining & 0xff)
-    remaining >>= 8 // shift right by 8 bits to get the next byte
-  } while (remaining)
+    bytes.unshift(remaining % 256)
+    remaining = Math.floor(remaining / 256)
+  } while (remaining > 0)
 
   if ((bytes[0] ?? 0) & 0x80) {
     bytes.unshift(0)
