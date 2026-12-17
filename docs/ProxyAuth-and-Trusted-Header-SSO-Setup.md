@@ -11,7 +11,7 @@ VoidAuth exposes two proxy auth endpoints, which one you use will depend on your
 
 | Endpoint                | Reverse Proxy |
 | ------------------------| ------------- |
-| /api/authz/forward-auth | [Caddy](https://caddyserver.com/docs/caddyfile/directives/forward_auth), [Traefik](https://doc.traefik.io/traefik/middlewares/http/forwardauth/)  |
+| /api/authz/forward-auth | [Caddy](https://caddyserver.com/docs/caddyfile/directives/forward_auth), [Traefik](https://doc.traefik.io/traefik/middlewares/http/forwardauth/), [Envoy Gateway](https://gateway.envoyproxy.io/docs/tasks/security/ext-auth/) |
 | /api/authz/auth-request | [NGINX](https://nginx.org/en/docs/http/ngx_http_auth_request_module.html) |
 
 These endpoints are mostly the same, but limitations in NGINX make a separate endpoint necessary.
@@ -313,6 +313,47 @@ services:
 
 > [!NOTE]
 > The `traefik.http.middlewares.voidauth.forwardAuth.address` label on the VoidAuth service must use the *internal* forward-auth endpoint reachable by Traefik. When VoidAuth is hosted under a base path (for example `APP_URL=https://example.com/auth`), include that path in the address: `http://voidauth:3000/auth/api/authz/forward-auth`.
+
+### Envoy Gateway
+
+Envoy Gateway can protect an HTTPRoute with its [external authorization](https://gateway.envoyproxy.io/docs/tasks/security/ext-auth/) `SecurityPolicy`. Envoy's `ext_authz` filter sends the original `Host` header and request method, and appends the original request path to the authorization `path` instead of setting `X-Forwarded-Host` or `X-Forwarded-URI`. VoidAuth falls back to those values when the forwarded headers are absent.
+
+``` yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: voidauth-ext-authz
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: app
+  extAuth:
+    failOpen: false
+    headersToExtAuth:
+      - accept
+      - cookie
+      - authorization
+      - proxy-authorization
+      - x-forwarded-proto
+    http:
+      backendRefs:
+        - name: voidauth
+          namespace: default
+          port: 3000
+      path: /api/authz/forward-auth
+      headersToBackend:
+        - Remote-User
+        - Remote-Groups
+        - Remote-Name
+        - Remote-Email
+```
+
+> [!IMPORTANT]
+> - Use `path` rather than `pathOverride` for the authorization service path. Envoy Gateway appends the original request path to `path`, which VoidAuth uses to identify the protected resource when `X-Forwarded-URI` is absent. `pathOverride` discards the original path.
+> - Include `cookie` in `headersToExtAuth` so VoidAuth can read the `x-voidauth-session` session cookie, and include `x-forwarded-proto` so HTTPS requests generate HTTPS redirect URLs. `authorization` and `proxy-authorization` enable Basic Auth identification.
+> - When VoidAuth is hosted under a base path (for example `APP_URL=https://example.com/auth`), include that base path in `path`: `/auth/api/authz/forward-auth`.
+> - If the VoidAuth service is in another namespace, add a `ReferenceGrant` allowing the `SecurityPolicy` to reference it.
 
 ## ProxyAuth
 
