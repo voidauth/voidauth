@@ -68,6 +68,11 @@ export class ResetPasswordComponent implements OnInit {
   passkeyService = inject(PasskeyService)
 
   async ngOnInit() {
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+        window.location.href = window.location.href.replace('http:', 'https:')
+        return
+    }
+
     const params = this.activatedRoute.snapshot.queryParamMap
 
     const id = params.get('id')
