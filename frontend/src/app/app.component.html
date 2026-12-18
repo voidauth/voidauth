@@ -10,6 +10,9 @@
         @if (user?.canLogin) {
           <div mat-subheader>{{ user.username }}</div>
           <a mat-list-item routerLink="/"
+            ><mat-icon fontSet="material-icons-round" matListItemIcon>home</mat-icon>{{ "app.navigation.home" | translate }}</a
+          >
+          <a mat-list-item routerLink="/profile"
             ><mat-icon fontSet="material-icons-round" matListItemIcon>account_circle</mat-icon>{{ "app.navigation.profile" | translate }}</a
           >
           <mat-divider></mat-divider>

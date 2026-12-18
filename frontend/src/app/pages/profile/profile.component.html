@@ -1,0 +1,304 @@
+<h1>{{ "settings.profile-title" | translate }}</h1>
+
+<!-- profile card -->
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title> {{ "settings.sections.profile.title" | translate }} </mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="profileForm" (ngSubmit)="updateProfile()">
+      @let canUploadAvatar = config && !config.disableFileUploads && (!config.disableAvatarUploads || user?.isAdmin);
+      <div class="avatar-upload">
+        @if (avatarPreviewUrl(); as avatarUrl) {
+          <img class="user-avatar" [src]="avatarUrl" [alt]="'settings.sections.profile.avatar' | translate" />
+        } @else if (user?.avatarUrl && !removeAvatarSelected()) {
+          <img class="user-avatar" [src]="user.avatarUrl" [alt]="'settings.sections.profile.avatar' | translate" />
+        } @else {
+          <mat-icon class="user-avatar-placeholder" fontSet="material-icons-round">account_circle</mat-icon>
+        }
+        <input
+          #avatarFile
+          class="visually-hidden-file"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          [disabled]="!canUploadAvatar"
+          (change)="selectAvatar($event)"
+        />
+        <div class="avatar-actions">
+          @if (canUploadAvatar) {
+            <button mat-stroked-button type="button" (click)="avatarFile.click()">
+              <mat-icon fontSet="material-icons-round">upload</mat-icon>
+              @if (user?.avatarUrl) {
+                {{ "settings.sections.profile.actions.replace-avatar" | translate }}
+              } @else {
+                {{ "settings.sections.profile.actions.upload-avatar" | translate }}
+              }
+            </button>
+          }
+          @if ((user?.avatarUrl && !removeAvatarSelected()) || selectedAvatar()) {
+            <button mat-button type="button" (click)="removeAvatar()">
+              {{ "settings.sections.profile.actions.remove-avatar" | translate }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <mat-form-field>
+        <mat-label>{{ "settings.sections.profile.username.label" | translate }}</mat-label>
+        <input matInput type="text" [value]="user?.username ?? ''" readonly disabled />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ "settings.sections.profile.name.label" | translate }}</mat-label>
+        <input matInput type="text" formControlName="name" />
+        @if (profileForm.controls.name.errors) {
+          <mat-error>{{ profileForm.controls.name.errors | validationError | async }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-card-actions>
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="!profileForm.enabled || !profileForm.valid || (!profileForm.dirty && !selectedAvatar() && !removeAvatarSelected())"
+        >
+          {{ "settings.sections.profile.actions.submit.label" | translate }}
+        </button>
+      </mat-card-actions>
+    </form>
+
+    <mat-divider class="disabled"></mat-divider>
+
+    <form [formGroup]="emailForm" (ngSubmit)="updateEmail()">
+      <mat-form-field>
+        <mat-label>{{ "settings.sections.profile.email.label" | translate }}</mat-label>
+        <input matInput type="text" formControlName="email" />
+        @if (emailForm.controls.email.errors) {
+          <mat-error>{{ emailForm.controls.email.errors | validationError | async }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-card-actions>
+        <button mat-flat-button type="submit" [disabled]="!emailForm.enabled || !emailForm.valid || !emailForm.dirty">
+          {{ "settings.sections.profile.email.actions.submit.label" | translate }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<mat-divider></mat-divider>
+
+<!-- security card -->
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title> {{ "settings.sections.security.title" | translate }} </mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="passwordForm">
+      <app-password-set
+        style="width: 100%; margin-top: 0px"
+        [newPassword]="passwordForm.controls.newPassword"
+        [confirmPassword]="passwordForm.controls.confirmPassword"
+      >
+      </app-password-set>
+
+      <mat-card-actions>
+        <button
+          mat-flat-button
+          type="button"
+          (click)="updatePassword()"
+          [disabled]="!passwordForm.enabled || !passwordForm.valid || !passwordForm.dirty"
+        >
+          @if (user?.hasPassword) {
+            {{ "settings.sections.security.password.change.label" | translate }}
+          } @else {
+            {{ "settings.sections.security.password.set.label" | translate }}
+          }
+        </button>
+      </mat-card-actions>
+
+      <mat-divider class="disabled"></mat-divider>
+
+      <h2 style="margin-top: -16px; text-align: center">{{ "settings.sections.security.passkeys.title" | translate }}</h2>
+
+      @if (!passkeys.data.length) {
+        <p style="text-align: center">{{ "settings.sections.security.passkeys.noPasskeys" | translate }}</p>
+      }
+
+      <button mat-flat-button type="button" (click)="registerPasskey()" [disabled]="!passkeySupport?.enabled">
+        {{ "settings.sections.security.passkeys.register.label" | translate }}
+        <mat-icon fontSet="material-icons-round" matSuffix>key</mat-icon>
+      </button>
+
+      <mat-expansion-panel class="key-manage-panel" [ngStyle]="{ display: passkeys.data.length ? 'block' : 'none' }">
+        <mat-expansion-panel-header>
+          <mat-panel-title>{{ "settings.sections.security.passkeys.manage.title" | translate }}</mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="table-container">
+          <table mat-table [dataSource]="passkeys" matSort>
+            @for (column of passkeyColumns; track column) {
+              <ng-container [matColumnDef]="column.columnDef">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  {{ column.header | looseAsync }}
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  @if (column.isIcon) {
+                    <mat-icon fontSet="material-icons-round">{{ column.cell(row) }}</mat-icon>
+                  } @else {
+                    {{ column.cell(row) }}
+                  }
+                </td>
+              </ng-container>
+            }
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let row">
+                <button
+                  mat-icon-button
+                  (click)="updatePasskey(row.id, row.displayName)"
+                  [matTooltip]="'settings.sections.security.passkeys.actions.edit.tooltip' | translate"
+                >
+                  <mat-icon fontSet="material-icons-round">edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  [disabled]="passkeys.data.length < 2 && !user?.hasPassword"
+                  (click)="deletePasskey(row.id)"
+                  [matTooltip]="'settings.sections.security.passkeys.actions.delete.tooltip' | translate"
+                >
+                  <mat-icon fontSet="material-icons-round">delete_forever</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedPasskeyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedPasskeyColumns"></tr>
+          </table>
+        </div>
+      </mat-expansion-panel>
+
+      <mat-divider class="disabled"></mat-divider>
+
+      <h2 style="margin-top: -16px; text-align: center">{{ "settings.sections.security.mfa.title" | translate }}</h2>
+
+      <p style="text-align: center">
+        @if (user?.mfaRequired) {
+          {{ "settings.sections.security.mfa.status.enabled" | translate }}
+        } @else {
+          {{ "settings.sections.security.mfa.status.disabled" | translate }}
+        }
+      </p>
+
+      <p style="text-align: center">
+        @if (user?.hasTotp) {
+          {{ "settings.sections.security.mfa.authenticators.has" | translate }}
+        } @else {
+          {{ "settings.sections.security.mfa.authenticators.none" | translate }}
+        }
+      </p>
+
+      <mat-card-actions>
+        <button mat-flat-button type="button" (click)="addAuthenticator()">
+          @if (user?.mfaRequired) {
+            {{ "settings.sections.security.mfa.add.label" | translate }}
+          } @else {
+            {{ "settings.sections.security.mfa.enable.label" | translate }}
+          }
+          <mat-icon fontSet="material-icons-round" matSuffix>lock</mat-icon>
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<mat-divider></mat-divider>
+
+<!-- account card -->
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title> {{ "settings.sections.account.title" | translate }} </mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form>
+      <mat-card-actions>
+        <button mat-flat-button type="button" (click)="signOutAllSessions()">
+          {{ "settings.sections.security.sessions.sign-out.label" | translate }}
+        </button>
+        <span
+          [matTooltip]="
+            !user?.hasPassword
+              ? ('settings.sections.account.removePassword.tooltip.noPassword' | translate)
+              : !user.hasPasskeys
+                ? ('settings.sections.account.removePassword.tooltip.noPasskeys' | translate)
+                : null
+          "
+          ><button
+            mat-flat-button
+            type="button"
+            class="error-button"
+            (click)="removePassword()"
+            [disabled]="!user?.hasPassword || !user.hasPasskeys"
+          >
+            {{ "settings.sections.account.removePassword.label" | translate }}
+          </button></span
+        >
+
+        <span
+          [matTooltip]="
+            !user?.hasPasskeys
+              ? ('settings.sections.account.removeAllPasskeys.tooltip.noPasskeys' | translate)
+              : !user.hasPassword
+                ? ('settings.sections.account.removeAllPasskeys.tooltip.noPassword' | translate)
+                : null
+          "
+          ><button
+            mat-flat-button
+            type="button"
+            class="error-button"
+            (click)="removeAllPasskeys()"
+            [disabled]="!user?.hasPasskeys || !user.hasPassword"
+          >
+            {{ "settings.sections.account.removeAllPasskeys.label" | translate }}
+          </button></span
+        >
+
+        <span
+          [matTooltip]="
+            !user?.mfaRequired
+              ? 'Multi-Factor Authentication is not enabled'
+              : !user.hasTotp
+                ? 'You do not have any registered authenticators'
+                : null
+          "
+          ><button
+            mat-flat-button
+            type="button"
+            class="error-button"
+            (click)="disabledMfa()"
+            [disabled]="!user?.mfaRequired && !user?.hasTotp"
+          >
+            @if (!user?.hasTotp || user.mfaRequired) {
+              {{ "settings.sections.account.disableMfa.label" | translate }}
+            } @else {
+              {{ "settings.sections.account.removeAuthenticators.label" | translate }}
+            }
+          </button></span
+        >
+
+        <button mat-flat-button type="button" class="danger-button" (click)="deleteUser()">
+          {{ "settings.sections.account.deleteAccount.label" | translate }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+<span style="flex-grow: 1"></span>
+
+@if (config?.contactEmail; as contactEmail) {
+  <a class="contact" matButton="elevated" [href]="'mailto:' + contactEmail">{{ "contact-us.actions.label" | translate }}</a>
+}
