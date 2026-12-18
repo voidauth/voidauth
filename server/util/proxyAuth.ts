@@ -1,12 +1,34 @@
 import { proxyAuthPath } from '@shared/oidc'
 import { type Request, type Response } from 'express'
 import { getProxyAuthWithCache } from '../db/proxyAuth'
-import appConfig, { appUrl, getSessionDomain, sessionDomainReaches } from './config'
+import appConfig, { appUrl, basePath, getSessionDomain, sessionDomainReaches } from './config'
 import { ADMIN_GROUP, REDIRECT_PATHS } from '@shared/constants'
 import { loginFactors } from '@shared/user'
 import { getSession } from '../oidc/provider'
 import { logger } from './logger'
 import { convertUrlToDomain, hasAmbiguousUrl } from '@shared/url'
+
+const forwardAuthMount = `${basePath()}/api/authz/forward-auth`
+const forwardAuthMountLower = forwardAuthMount.toLowerCase()
+
+function headerValue(req: Request, name: string): string | undefined {
+  const value = req.get(name)
+  return value && value.trim() ? value : undefined
+}
+
+function forwardAuthFallbackPath(originalUrl: string): string {
+  if (originalUrl.slice(0, forwardAuthMount.length).toLowerCase() === forwardAuthMountLower) {
+    return originalUrl.slice(forwardAuthMount.length)
+  }
+  return originalUrl
+}
+
+export function forwardAuthUrl(req: Request): string | null {
+  const proto = headerValue(req, 'x-forwarded-proto') ?? req.protocol
+  const host = headerValue(req, 'x-forwarded-host') ?? headerValue(req, 'host')
+  const path = headerValue(req, 'x-forwarded-uri') ?? forwardAuthFallbackPath(req.originalUrl)
+  return host ? `${proto}://${host}${path}` : null
+}
 
 // proxy auth common
 export async function proxyAuth(rawUrl: string | null | undefined, method: 'forward-auth' | 'auth-request', req: Request, res: Response) {

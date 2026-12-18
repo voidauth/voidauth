@@ -1,5 +1,5 @@
 import { rateLimit } from 'express-rate-limit'
-import appConfig from './config'
+import appConfig, { basePath } from './config'
 
 // Standard Rate Limit, 100 per second over 10 minute window
 //  very permissive as this will also apply to all downstream ProxyAuth Domains
@@ -14,8 +14,11 @@ export const standardRateLimit = rateLimit({
 //  for sensitive endpoints to limit exposure to DDOS vulnerable endpoints
 //  especially those that modify the database or are hardware intensive
 const sensitiveRateWindowS = 1 * 60 // 1 minute
+const authzPathPrefix = `${basePath()}/api/authz/`.toLowerCase()
 export const sensitiveRateLimit = rateLimit({
   windowMs: sensitiveRateWindowS * 1000,
   max: appConfig.API_RATELIMIT,
   legacyHeaders: false,
+  // Authz checks are read-only and can use any HTTP method
+  skip: req => req.path.toLowerCase().startsWith(authzPathPrefix),
 })
