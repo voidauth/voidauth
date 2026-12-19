@@ -243,6 +243,10 @@ export async function serve() {
   }
   app.use(`${basePath()}/assets/uploads/`, setCrossOriginResourcePolicy, express.static(uploadsPath, {
     index: false,
+    setHeaders: (res) => {
+      // prevent script execution in SVG images
+      res.setHeader('Content-Security-Policy', 'default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; sandbox')
+    },
   }), (_req, res, _next) => {
     res.status(404).send({
       message: 'Asset file not found.',
