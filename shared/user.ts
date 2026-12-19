@@ -1,7 +1,7 @@
 import type { UserDetails } from './api-response/UserDetails'
 import { stringCompare } from './utils'
 
-export type amrFactor = 'email' | 'pwd' | 'totp' | 'webauthn' | 'webauthn_v'
+export type amrFactor = 'email' | 'pwd' | 'totp' | 'recovery_code' | 'webauthn' | 'webauthn_v'
 
 export const amrFactors: {
   multiFactors: amrFactor[]
@@ -11,7 +11,7 @@ export const amrFactors: {
 } = {
   multiFactors: ['email'], // something that should already require mfa to access
   firstFactors: ['pwd'], // something you know (password, PIN)
-  secondFactors: ['totp', 'webauthn_v'], // something you have or are (device, biometrics)
+  secondFactors: ['totp', 'recovery_code', 'webauthn_v'], // something you have or are (device, biometrics)
   eitherFactors: ['webauthn'], // something that can be either first or second factor depending on context
 }
 
@@ -46,6 +46,9 @@ export function availableLoginFactors(user: UserDetails): amrFactor[] {
   }
   if (user.hasTotp) {
     factors.push('totp')
+  }
+  if (user.hasRecoveryCodes) {
+    factors.push('recovery_code')
   }
   if (user.hasPasskeys) {
     factors.push('webauthn')

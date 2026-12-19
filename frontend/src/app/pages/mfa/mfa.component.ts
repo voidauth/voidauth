@@ -11,6 +11,7 @@ import { SpinnerService } from '../../services/spinner.service'
 import { AuthService } from '../../services/auth.service'
 import { HttpErrorResponse } from '@angular/common/http'
 import type { CurrentUserDetails } from '@shared/api-response/UserDetails'
+import type { Redirect } from '@shared/api-response/Redirect'
 import { UserService } from '../../services/user.service'
 import { WebAuthnError } from '@simplewebauthn/browser'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -32,6 +33,8 @@ export class MfaComponent implements OnInit {
   uri = signal<string | undefined>(undefined)
   lockedUntil = signal<Date | null>(null)
   reason = signal<string | undefined>(undefined)
+  showRecoveryCode = signal<boolean>(false)
+  recoveryCodeValue = signal<string>('')
 
   private configService = inject(ConfigService)
   private translateService = inject(TranslateService)
@@ -80,10 +83,21 @@ export class MfaComponent implements OnInit {
   }
 
   async totpVerify(token: string) {
+    await this.verifySecondFactor(() => this.authService.verifyTotp(token))
+  }
+
+  async recoveryCodeVerify(code: string) {
+    if (!code.trim()) {
+      return
+    }
+    await this.verifySecondFactor(() => this.authService.verifyRecoveryCode(code))
+  }
+
+  private async verifySecondFactor(verify: () => Promise<Redirect | undefined>) {
     this.spinnerService.show()
     this.disabled.set(true)
     try {
-      const redirect = await this.authService.verifyTotp(token)
+      const redirect = await verify()
 
       // See if we want to ask the user to register a passkey
       try {
