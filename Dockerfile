@@ -53,6 +53,10 @@ COPY --chmod=0777 ./theme ./theme
 COPY --chmod=0777 ./default_email_templates ./default_email_templates
 COPY --chmod=0777 ./migrations ./migrations
 
+# Create writable volume directories so the container can run as any user (ex. docker --user 1000:1000)
+# New named/anonymous volumes copy these permissions on first use
+RUN mkdir -p ./config ./db && chmod 0777 ./config ./db
+
 #
 # Serve files and api endpoints
 # Requires a login to dhi.io

@@ -71,6 +71,18 @@ services:
 > [!TIP]
 > A VoidAuth bind mount for `/app/config` as shown above is recommended to enable logo and email template customization.
 
+> [!TIP]
+> VoidAuth runs as `root` inside the container by default. To run it as a different user, ex. so that files in mounted directories are owned by your own user, set the `user` option on the `voidauth` service (or use `docker run --user`). Mounted host directories, and any files already in them, must be writable by that user:
+> ```yaml
+>   voidauth:
+>     image: voidauth/voidauth:latest
+>     user: 1000:1000
+> ```
+> ```bash
+> mkdir -p ./voidauth/config ./voidauth/db
+> sudo chown -R 1000:1000 ./voidauth/config ./voidauth/db
+> ```
+
 > [!WARNING]
 > VoidAuth does **NOT** provide `https:` termination itself, but it is **highly recommended**. This means you will need a reverse-proxy with `https:` support in front of VoidAuth and your other services, and some method of acquiring certificates (many reverse-proxies handle this as well).
 

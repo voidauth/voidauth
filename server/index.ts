@@ -1,7 +1,7 @@
 import { exit } from 'process'
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
-import { booleanString } from './util/util.ts'
+import { booleanString, getUnwritablePaths } from './util/util.ts'
 import { logger } from './util/logger.ts'
 import { getEnglishDuration } from '@shared/utils.ts'
 import { TTLs } from '@shared/constants.ts'
@@ -39,6 +39,23 @@ export const argv = yargs(hideBin(process.argv))
         level: 'info',
         message: 'Starting VoidAuth Server',
       })
+      // Fail early with a helpful message when running as a user without write access to required directories
+      const unwritablePaths = getUnwritablePaths([
+        './config',
+        './theme',
+        ...(process.env.DB_ADAPTER === 'sqlite' ? ['./db'] : []),
+      ])
+      if (unwritablePaths.length) {
+        logger({
+          level: 'error',
+          message: `VoidAuth is running as uid:gid ${String(process.getuid?.())}:${String(process.getgid?.())} `
+            + `but cannot write to: ${unwritablePaths.join(', ')}. `
+            + `Make sure these directories (and the files in them) are writable by this user, `
+            + `ex. 'chown -R ${String(process.getuid?.())}:${String(process.getgid?.())} <mounted host directory>'.`,
+        })
+        exit(1)
+      }
+
       const server = await import('./cli/server.ts')
       void server.serve()
     } catch (e) {
