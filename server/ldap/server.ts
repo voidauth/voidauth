@@ -494,6 +494,11 @@ function readLDAPFrame(buffer: Buffer) {
 function readLDAPMessage(value: Buffer): LDAPMessage {
   const reader = new BERReader(value)
   const id = reader.readInteger()
+
+  if (id === 0) {
+    throw new Error('LDAP message ID must be positive')
+  }
+
   const op = reader.readElement()
 
   return { id, op }

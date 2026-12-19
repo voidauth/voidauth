@@ -457,11 +457,6 @@ async function getNextConfig() {
       }
     },
     clientBasedCORS: (_ctx, origin, client) => {
-      const originUrl = URL.parse(origin)
-      if (originUrl?.protocol === 'https:') {
-        return true
-      }
-
       if (client.redirectUris?.some(uri => URL.parse(uri)?.origin === origin)) {
         return true
       }

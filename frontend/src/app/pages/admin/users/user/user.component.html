@@ -111,9 +111,6 @@
             <div matListItemTitle>{{ g.name }}</div>
           </mat-list-item>
         }
-        @if (!form.value.groups?.length) {
-          <mat-list-item> </mat-list-item>
-        }
       </mat-list>
       @if (form.controls.groups.errors) {
         <mat-error style="margin-top: 4px; align-self: start; margin-left: 16px">

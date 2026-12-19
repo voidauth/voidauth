@@ -11,7 +11,11 @@
     "actions": {
       "login": "Connexion"
     },
-    "title": "Connexion"
+    "title": "Connexion",
+    "messages": {
+      "passkey-failed": "Impossible de se connecter avec la clé d'accès.",
+      "invalid-credentials": "Nom d'utilisateur ou mot de passe invalide."
+    }
   },
   "contact-us": {
     "actions": {
@@ -33,6 +37,9 @@
         "claims": "Claims personnalisés"
       },
       "logout": "Déconnexion"
+    },
+    "messages": {
+      "language-failed": "Impossible de définir la langue."
     }
   },
   "duration": {
@@ -84,7 +91,15 @@
   "passkey-dialog": {
     "title": "Activer {{platformName}} ?",
     "actions": {
-      "passkey": "Activer {{platformName}}"
+      "passkey": "Activer {{platformName}}",
+      "skip": "Passer",
+      "never-ask": "Ne plus me demander de configurer une clé d'accès."
+    },
+    "messages": {
+      "added": "Clé d'accès ajoutée.",
+      "name-failed": "Clé d'accès créée, mais impossible de définir son nom.",
+      "create-failed": "Impossible de créer la clé d'accès.",
+      "preference-failed": "Impossible d'enregistrer votre choix concernant les clés d'accès."
     }
   },
   "mfa": {
@@ -94,7 +109,17 @@
       "back": "Retour"
     },
     "locked": "Trop de codes incorrects. Réessayer dans <b>{{duration}}</b>.",
-    "title": "Authentification multifactorielle requise"
+    "title": "Authentification multifactorielle requise",
+    "messages": {
+      "options-failed": "Impossible de récupérer les options de l'authentificateur.",
+      "passkey-mfa-only": "Seules les clés d'accès nécessitant l'AMF répondent aux exigences d'AMF.",
+      "passkey-failed": "Impossible de s'authentifier avec la clé d'accès.",
+      "try-logout": "Une erreur s'est produite. Essayez de vous déconnecter depuis le menu déroulant de l'en-tête."
+    },
+    "reason": {
+      "user": "La connexion nécessite l'AMF",
+      "client": "La ressource nécessite l'AMF"
+    }
   },
   "registration": {
     "actions": {
@@ -114,6 +139,9 @@
     },
     "name": {
       "label": "Nom"
+    },
+    "messages": {
+      "invalid-invite": "Lien d'invitation invalide."
     }
   },
   "reset-password": {
@@ -121,7 +149,12 @@
       "enable-passkey": "Activer {{platformName}}",
       "reset-password": "Réinitialiser le mot de passe"
     },
-    "title": "Réinitialiser le mot de passe"
+    "title": "Réinitialiser le mot de passe",
+    "messages": {
+      "invalid-link": "Lien de réinitialisation du mot de passe invalide.",
+      "complete": "Réinitialisation du mot de passe terminée.",
+      "passkey-created": "Clé d'accès créée."
+    }
   },
   "approval-required": {
     "content": "Votre compte nécessite une approbation avant de pouvoir vous connecter. Veuillez patienter ou contacter un administrateur.",
@@ -146,7 +179,10 @@
       "sign-into-question": "Voulez-vous vous connecter à <br /> <h2>{{destination}}</h2>",
       "post-signin-redir-notice": "Après vous être connecté, vous serez redirigé vers <b>{{redirect}}</b>"
     },
-    "title": "Confirmer"
+    "title": "Confirmer",
+    "messages": {
+      "invalid-details": "Informations de confirmation invalides."
+    }
   },
   "forgot-password": {
     "username": {
@@ -208,11 +244,19 @@
       },
       "email": {
         "label": "E-mail"
+      },
+      "messages": {
+        "user-load-failed": "Impossible de charger les informations de l'utilisateur.",
+        "resent": "E-mail de vérification renvoyé."
       }
     }
   },
   "settings": {
+    "title": "Accueil",
     "sections": {
+      "apps": {
+        "title": "Applications"
+      },
       "profile": {
         "title": "Profil",
         "username": {
@@ -224,7 +268,10 @@
         "actions": {
           "submit": {
             "label": "Mettre à jour le profil"
-          }
+          },
+          "upload-avatar": "Importer l'avatar",
+          "replace-avatar": "Remplacer l'avatar",
+          "remove-avatar": "Supprimer l'avatar"
         },
         "email": {
           "label": "E-mail",
@@ -261,6 +308,11 @@
             "delete": {
               "tooltip": "Supprimer"
             }
+          },
+          "columns": {
+            "name": "Nom/ID",
+            "last-used": "Dernière utilisation",
+            "created-at": "Date de création"
           }
         },
         "mfa": {
@@ -307,6 +359,37 @@
           "label": "Supprimer le compte"
         }
       }
+    },
+    "messages": {
+      "authenticator-added": "Authentificateur ajouté avec succès.",
+      "mfa-enabled": "Authentification multifacteur activée.",
+      "profile-updated": "Profil mis à jour.",
+      "profile-update-failed": "Impossible de mettre à jour le profil.",
+      "avatar-invalid-file": "Choisissez une image PNG, JPEG ou WebP de 2 Mo maximum.",
+      "avatar-update-failed": "Impossible de mettre à jour l'avatar.",
+      "password-updated": "Mot de passe mis à jour.",
+      "password-update-failed": "Impossible de mettre à jour le mot de passe.",
+      "passkey-registered": "Clé d'accès enregistrée avec succès.",
+      "passkey-updated": "Clé d'accès mise à jour.",
+      "passkey-update-failed": "Impossible de mettre à jour la clé d'accès.",
+      "passkey-deleted": "Clé d'accès supprimée.",
+      "passkey-delete-failed": "Impossible de supprimer la clé d'accès.",
+      "passkeys-deleted": "Toutes les clés d'accès ont été supprimées.",
+      "passkeys-delete-failed": "Impossible de supprimer toutes les clés d'accès.",
+      "password-removed": "Mot de passe supprimé.",
+      "password-remove-failed": "Impossible de supprimer le mot de passe.",
+      "mfa-disabled": "Authentification multifacteur désactivée et authentificateurs supprimés.",
+      "mfa-disable-failed": "Impossible de désactiver l'authentification multifacteur ou de supprimer les authentificateurs.",
+      "account-deleted": "Compte supprimé.",
+      "account-delete-failed": "Impossible de supprimer le compte."
+    },
+    "dialogs": {
+      "delete-passkey": "Voulez-vous vraiment supprimer cette clé d'accès ?",
+      "delete-all-passkeys": "Voulez-vous vraiment supprimer toutes les clés d'accès de votre compte ? Les services précédemment activés comme FaceID, Windows Hello, TouchID, etc. cesseront de fonctionner.",
+      "remove-password": "Voulez-vous vraiment supprimer le mot de passe de votre compte ? Vous devrez vous connecter avec une clé d'accès, FaceID, Windows Hello, etc. jusqu'à ce que vous définissiez à nouveau un mot de passe.",
+      "disable-mfa": "Voulez-vous vraiment désactiver l'authentification multifacteur et supprimer tous les authentificateurs de votre compte ?",
+      "delete-account": "Voulez-vous vraiment supprimer votre compte ?",
+      "danger": "DANGER"
     }
   },
   "admin": {
@@ -320,6 +403,17 @@
         "open": "Ouvrir",
         "remove": "Retirer"
       },
+      "avatar": {
+        "label": "Avatar de l'utilisateur",
+        "actions": {
+          "upload": "Importer un avatar",
+          "replace": "Remplacer l'avatar",
+          "remove": "Supprimer l'avatar"
+        },
+        "messages": {
+          "invalid-file": "Choisissez une image PNG, JPEG ou WebP de 2 Mo maximum."
+        }
+      },
       "labels": {
         "mfa-required": "AMF requise",
         "email-verified": "E-mail vérifié",
@@ -327,6 +421,10 @@
       },
       "messages": {
         "all-users-have-access": "Aucun groupe, TOUS les utilisateurs auront accès."
+      },
+      "dialogs": {
+        "add-claim": "Ajouter un claim personnalisé",
+        "edit-claim": "Modifier le claim personnalisé"
       }
     },
     "users": {
@@ -337,6 +435,28 @@
       },
       "labels": {
         "search": "Rechercher"
+      },
+      "columns": {
+        "username": "Nom d'utilisateur",
+        "email": "E-mail",
+        "email-verified": "E-mail vérifié",
+        "approved": "Approuvé",
+        "expires": "Expire dans"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer l'utilisateur « {{name}} » ?",
+        "approve-selected": "Voulez-vous vraiment approuver {{count}} utilisateur(s) ?",
+        "delete-selected": "Voulez-vous vraiment supprimer {{count}} utilisateur(s) ?",
+        "approval": "Approbation"
+      },
+      "messages": {
+        "load-failed": "Impossible de récupérer les utilisateurs.",
+        "deleted": "L'utilisateur a été supprimé.",
+        "delete-failed": "Impossible de supprimer l'utilisateur.",
+        "selected-approved": "Le(s) utilisateur(s) ont été approuvés.",
+        "selected-approve-failed": "Impossible d'approuver le(s) utilisateur(s).",
+        "selected-deleted": "Le(s) utilisateur(s) ont été supprimés.",
+        "selected-delete-failed": "Impossible de supprimer le(s) utilisateur(s)."
       }
     },
     "user": {
@@ -357,18 +477,46 @@
         "applied": "Appliqué"
       },
       "actions": {
-        "sign-out": "Déconnecter"
+        "sign-out": "Déconnecter",
+        "back": "Utilisateurs"
       },
       "tooltips": {
         "remove": "Retirer",
         "open": "Ouvrir",
         "edit": "Modifier"
+      },
+      "messages": {
+        "load-failed": "Erreur lors du chargement de l'utilisateur.",
+        "group-add-failed": "Erreur lors de l'ajout du groupe.",
+        "mfa-required-group-warning": "Cet utilisateur devra tout de même configurer l'AMF en raison du groupe : {{group}}",
+        "updated": "Utilisateur mis à jour.",
+        "update-failed": "Impossible de mettre à jour l'utilisateur.",
+        "signed-out": "Utilisateur déconnecté.",
+        "sign-out-failed": "Impossible de déconnecter l'utilisateur.",
+        "deleted": "Utilisateur supprimé.",
+        "delete-failed": "Impossible de supprimer l'utilisateur."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer cet utilisateur ?"
       }
     },
     "clients": {
       "empty-state": "Aucune application OIDC.",
       "actions": {
-        "create": "Créer une application OIDC"
+        "create": "Créer une application OIDC",
+        "back": "Applications OIDC"
+      },
+      "columns": {
+        "name": "Nom",
+        "redirects": "Redirections",
+        "allowed-groups": "Groupes autorisés"
+      },
+      "messages": {
+        "deleted": "L'application {{name}} a été supprimée.",
+        "delete-failed": "Impossible de supprimer l'application."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer l'application « {{name}} » ?"
       }
     },
     "client": {
@@ -381,6 +529,7 @@
         "name": "Nom",
         "home-page-url": "URL de la page d'accueil",
         "logo-url": "URL du logo",
+        "logo-preview": "Aperçu du logo de l'application OIDC",
         "add-group": "Ajouter un groupe",
         "client-id": "ID client",
         "auth-method": "Méthode d'authentification",
@@ -389,33 +538,69 @@
         "response-types": "Types de réponse",
         "grant-types": "Types d'autorisation",
         "postlogout-url": "URL post-déconnexion",
+        "backchannel-logout-url": "URL de déconnexion back-channel",
         "allowed-groups": "Groupes autorisés :",
         "redirect-urls": "URLs de redirection :"
+      },
+      "actions": {
+        "choose-logo": "Importer un logo",
+        "replace-logo": "Remplacer le logo",
+        "cancel-logo": "Annuler l'importation",
+        "remove-logo": "Supprimer le logo"
       },
       "hints": {
         "pkce-required": "PKCE requis avec cette méthode d'authentification.",
         "not-required": "Non requis pour la méthode d'authentification actuelle.",
-        "postlogout-redirect": "URL de redirection post-déconnexion autorisée lors d'une déconnexion initiée par le client."
+        "postlogout-redirect": "URL de redirection post-déconnexion autorisée lors d'une déconnexion initiée par le client.",
+        "backchannel-logout": "Point de terminaison du client notifié lorsque l'utilisateur se déconnecte."
       },
       "checkboxes": {
         "skip-consent": "Passer le consentement",
-        "mfa-required": "AMF requise"
+        "mfa-required": "AMF requise",
+        "hide-from-home": "Masquer de l'accueil"
       },
       "tooltips": {
         "skip-consent": "Passer la confirmation de l'utilisateur pour cette application.",
         "mfa-required": "Les utilisateurs devront utiliser l'AMF pour accéder à cette application.",
         "copy-client-id": "Copier l'ID client",
-        "copy-secret": "Copier le secret"
+        "copy-secret": "Copier le secret",
+        "hide-from-home": "Masque l'application OIDC de la page d'accueil."
       },
       "messages": {
         "client-id-copied": "ID client copié dans le presse-papiers.",
-        "secret-copied": "Secret copié dans le presse-papiers."
+        "secret-copied": "Secret copié dans le presse-papiers.",
+        "logo-invalid-file": "Choisissez une image PNG, JPEG ou WebP de 2 Mo maximum.",
+        "logo-save-failed": "Les champs du client ont été enregistrés, mais la modification du logo a échoué.",
+        "updated": "Client mis à jour.",
+        "created": "Client créé.",
+        "update-failed": "Impossible de mettre à jour l'application.",
+        "create-failed": "Impossible de créer l'application.",
+        "load-failed": "Erreur lors du chargement des détails de l'application OIDC.",
+        "deleted": "Application supprimée.",
+        "delete-failed": "Impossible de supprimer l'application."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer cette application ?"
       }
     },
     "domains": {
       "empty-state": "Aucun domaine.",
+      "labels": {
+        "search": "Rechercher"
+      },
       "actions": {
         "create": "Créer un domaine ProxyAuth"
+      },
+      "columns": {
+        "domain": "Domaines",
+        "allowed-groups": "Groupes autorisés"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer le domaine « {{name}} » ?"
+      },
+      "messages": {
+        "deleted": "Le domaine a été supprimé.",
+        "delete-failed": "Impossible de supprimer le domaine."
       }
     },
     "domain": {
@@ -442,6 +627,21 @@
         "0": "Le domaine ne doit pas inclure le protocole, peut inclure un chemin et un port, et prend en charge les caractères génériques (*) à n'importe quelle position.",
         "1": "<b>exemple.domaine.com/api/alive</b> vérifiera uniquement l'accès à un seul point de terminaison.",
         "2": "<b>exemple.domaine.com/api/*</b> vérifiera l'accès pour tous les points de terminaison sous /api."
+      },
+      "messages": {
+        "updated": "Domaine mis à jour.",
+        "created": "Domaine créé.",
+        "update-failed": "Impossible de mettre à jour le domaine.",
+        "create-failed": "Impossible de créer le domaine.",
+        "load-failed": "Erreur lors du chargement du domaine ProxyAuth.",
+        "deleted": "Domaine supprimé.",
+        "delete-failed": "Impossible de supprimer le domaine."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer ce domaine ?"
+      },
+      "actions": {
+        "back": "Domaines ProxyAuth"
       }
     },
     "password-resets": {
@@ -454,9 +654,23 @@
         "delete": "Supprimer"
       },
       "messages": {
-        "link-copied": "Lien de réinitialisation copié dans le presse-papiers."
+        "link-copied": "Lien de réinitialisation copié dans le presse-papiers.",
+        "sent": "Lien de réinitialisation du mot de passe envoyé à {{email}}.",
+        "load-failed": "Impossible de récupérer les liens de réinitialisation du mot de passe.",
+        "created": "Le lien de réinitialisation du mot de passe a été créé.",
+        "create-failed": "Impossible de créer le lien de réinitialisation du mot de passe.",
+        "deleted": "Le lien de réinitialisation du mot de passe a été supprimé.",
+        "delete-failed": "Impossible de supprimer le lien de réinitialisation du mot de passe.",
+        "send-failed": "Impossible d'envoyer le lien de réinitialisation du mot de passe."
       },
-      "empty-state": "Aucune réinitialisation de mot de passe."
+      "columns": {
+        "username": "Nom d'utilisateur",
+        "expires-in": "Expire dans"
+      },
+      "empty-state": "Aucune réinitialisation de mot de passe.",
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer ce lien de réinitialisation du mot de passe ?"
+      }
     },
     "emails": {
       "empty-state": "Aucun e-mail envoyé.",
@@ -466,12 +680,35 @@
       "tooltips": {
         "preview": "Aperçu",
         "view-user": "Voir l'utilisateur"
+      },
+      "columns": {
+        "sent": "Date d'envoi",
+        "to": "Destinataire",
+        "type": "Type"
+      },
+      "messages": {
+        "load-failed": "Impossible de récupérer les e-mails envoyés.",
+        "test-sent": "E-mail de test envoyé.",
+        "test-failed": "Impossible d'envoyer l'e-mail de test."
+      },
+      "dialogs": {
+        "send-test": "Envoyer un e-mail de test"
       }
     },
     "groups": {
       "empty-state": "Aucun groupe.",
       "actions": {
         "create": "Créer un groupe"
+      },
+      "columns": {
+        "name": "Nom du groupe"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer le groupe « {{name}} » ?"
+      },
+      "messages": {
+        "deleted": "Le groupe a été supprimé.",
+        "delete-failed": "Impossible de supprimer le groupe."
       }
     },
     "group": {
@@ -495,12 +732,40 @@
       "tooltips": {
         "edit": "Modifier",
         "remove": "Retirer"
+      },
+      "messages": {
+        "updated": "Groupe mis à jour.",
+        "created": "Groupe créé.",
+        "update-failed": "Impossible de mettre à jour le groupe.",
+        "create-failed": "Impossible de créer le groupe.",
+        "load-failed": "Erreur lors du chargement du groupe.",
+        "deleted": "Groupe supprimé.",
+        "delete-failed": "Impossible de supprimer le groupe."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer ce groupe ?"
+      },
+      "actions": {
+        "back": "Groupes"
       }
     },
     "invitations": {
       "empty-state": "Aucune invitation.",
       "actions": {
         "create": "Créer une invitation"
+      },
+      "columns": {
+        "username": "Nom d'utilisateur",
+        "email": "E-mail",
+        "expires-in": "Expire dans",
+        "access-expires": "Accès expire dans"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer l'invitation pour « {{name}} » ?"
+      },
+      "messages": {
+        "deleted": "L'invitation a été supprimée.",
+        "delete-failed": "Impossible de supprimer l'invitation."
       }
     },
     "invitation": {
@@ -534,20 +799,45 @@
       "messages": {
         "link-copied": "Lien d'invitation copié dans le presse-papiers.",
         "email-not-verified": "Impossible d'envoyer le lien d'invitation par e-mail, la connexion e-mail n'est pas vérifiée.",
-        "no-email": "Impossible d'envoyer le lien d'invitation par e-mail, l'invitation ne contient pas d'adresse e-mail."
+        "no-email": "Impossible d'envoyer le lien d'invitation par e-mail, l'invitation ne contient pas d'adresse e-mail.",
+        "sent": "Invitation envoyée à {{email}}.",
+        "updated": "Invitation mise à jour.",
+        "created": "Invitation créée.",
+        "update-failed": "Impossible de mettre à jour l'invitation.",
+        "create-failed": "Impossible de créer l'invitation.",
+        "load-failed": "Erreur lors du chargement de l'invitation.",
+        "group-add-failed": "Erreur lors de l'ajout du groupe.",
+        "send-failed": "Impossible d'envoyer l'invitation.",
+        "deleted": "Invitation supprimée.",
+        "delete-failed": "Impossible de supprimer l'invitation."
       },
       "actions": {
-        "send": "Envoyer l'invitation"
+        "send": "Envoyer l'invitation",
+        "back": "Invitations"
       },
       "checkboxes": {
         "email-verified": "E-mail vérifié"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer cette invitation ?"
       }
     },
     "claims": {
       "actions": {
-        "create": "Créer un claim"
+        "create": "Créer un claim",
+        "back": "Claims personnalisés"
       },
-      "empty-state": "Aucun claim personnalisé."
+      "empty-state": "Aucun claim personnalisé.",
+      "columns": {
+        "claim": "Claim"
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer le claim personnalisé « {{name}} » ?"
+      },
+      "messages": {
+        "deleted": "Le claim personnalisé a été supprimé.",
+        "delete-failed": "Impossible de supprimer le claim personnalisé."
+      }
     },
     "claim": {
       "titles": {
@@ -570,6 +860,24 @@
       "tooltips": {
         "edit": "Modifier",
         "remove": "Supprimer"
+      },
+      "messages": {
+        "updated": "Claim personnalisé mis à jour.",
+        "created": "Claim personnalisé créé.",
+        "update-failed": "Impossible de mettre à jour le claim personnalisé.",
+        "create-failed": "Impossible de créer le claim personnalisé.",
+        "load-failed": "Erreur lors du chargement du claim personnalisé.",
+        "deleted": "Claim personnalisé supprimé.",
+        "delete-failed": "Impossible de supprimer le claim personnalisé."
+      },
+      "dialogs": {
+        "delete": "Voulez-vous vraiment supprimer ce claim personnalisé ?",
+        "add-user-claim": "Ajouter un claim utilisateur",
+        "edit-user-claim": "Modifier le claim utilisateur",
+        "add-group-claim": "Ajouter un claim de groupe",
+        "edit-group-claim": "Modifier le claim de groupe",
+        "add-invite-claim": "Ajouter un claim d'invitation",
+        "edit-invite-claim": "Modifier le claim d'invitation"
       }
     }
   },
@@ -608,7 +916,6 @@
     },
     "totp-input": {
       "title": "Cela activera l'authentification multifactorielle sur votre compte.",
-      "labels": {},
       "text": {
         "enter-token": "Saisissez le jeton de l'authentificateur pour continuer"
       },
@@ -645,6 +952,11 @@
         "cancel": {
           "label": "Annuler"
         }
+      },
+      "messages": {
+        "enable-failed": "Impossible d'activer l'authentification multifacteur.",
+        "add-failed": "Impossible d'ajouter l'authentificateur.",
+        "info-failed": "Impossible de récupérer les informations de l'authentificateur."
       }
     },
     "passkey-edit": {
@@ -684,6 +996,32 @@
       "labels": {
         "value": "Valeur"
       }
+    },
+    "common": {
+      "or": "ou",
+      "messages": {
+        "session-failed": "Impossible de créer la session.",
+        "user-not-found": "Utilisateur introuvable.",
+        "passkey-already-registered": "Clé d'accès déjà enregistrée.",
+        "invalid-code": "Code saisi invalide.",
+        "register-passkey-failed": "Impossible d'enregistrer la clé d'accès.",
+        "verification-email-sent": "E-mail de vérification envoyé.",
+        "email-updated": "E-mail mis à jour.",
+        "email-update-failed": "Impossible de mettre à jour l'e-mail.",
+        "something-went-wrong": "Une erreur s'est produite."
+      }
+    },
+    "paginator": {
+      "items-per-page": "Éléments par page :",
+      "next-page": "Page suivante",
+      "previous-page": "Page précédente",
+      "first-page": "Première page",
+      "last-page": "Dernière page",
+      "range": "{{start}} – {{end}} sur {{length}}",
+      "range-empty": "0 sur {{length}}"
+    },
+    "snackbar": {
+      "ok": "OK"
     }
   },
   "user-expired": {
