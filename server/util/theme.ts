@@ -45,8 +45,8 @@ export async function generateTheme() {
     })
 
     // Get primary and contrast color for use in config
-    const primary = /--mat-sys-primary: light-dark\((#\w+), (#\w+)\);/.exec(compiled.css)?.[1]
-    const contrast = /--mat-sys-on-primary: light-dark\((#\w+), (#\w+)\);/.exec(compiled.css)?.[1]
+    const primary = /--mat-sys-primary:\s*(#[\w]+)/.exec(compiled.css)?.[1]
+    const contrast = /--mat-sys-on-primary:\s*(#[\w]+)/.exec(compiled.css)?.[1]
     if (!primary || !contrast) {
       throw new Error('PRIMARY or CONTRAST color could not be found in theme.')
     }

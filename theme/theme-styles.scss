@@ -9,17 +9,66 @@
 // Be sure that you only ever include this mixin once!
 @include mat.core();
 
-html {
-  // Must specify color-scheme for theme mixin to automatically work
-  color-scheme: light dark;
+// Light theme
+html.light,
+body.light {
+  color-scheme: light;
 
-  // Create one theme that works automatically for light and dark theme
   @include mat.theme((
     color: (
+      theme-type: light,
       primary: theme-colors.$primary-palette,
       tertiary: theme-colors.$tertiary-palette,
     ),
     typography: "'Twemoji Country Flags', __APP_FONT__monospace",
     density: 0,
   ));
+}
+
+// Dark theme
+html.dark,
+body.dark {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: theme-colors.$primary-palette,
+      tertiary: theme-colors.$tertiary-palette,
+    ),
+    typography: "'Twemoji Country Flags', __APP_FONT__monospace",
+    density: 0,
+  ));
+}
+
+// Fallback for when no theme (default light)
+html:not(.dark):not(.light) {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: theme-colors.$primary-palette,
+      tertiary: theme-colors.$tertiary-palette,
+    ),
+    typography: "'Twemoji Country Flags', __APP_FONT__monospace",
+    density: 0,
+  ));
+}
+
+// Fallback for when no theme but user prefers dark mode
+@media (prefers-color-scheme: dark) {
+  html:not(.dark):not(.light) {
+    color-scheme: dark;
+
+    @include mat.theme((
+      color: (
+        theme-type: dark,
+        primary: theme-colors.$primary-palette,
+        tertiary: theme-colors.$tertiary-palette,
+      ),
+      typography: "'Twemoji Country Flags', __APP_FONT__monospace",
+      density: 0,
+    ));
+  }
 }
