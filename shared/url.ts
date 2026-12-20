@@ -90,14 +90,38 @@ function cleanWildcardDomainInput(input: string) {
   return input
 }
 
-function normalizePath(path: string) {
-  const normalized = path.replace(/%([0-9a-f]{2})/gi, (encoded, hex: string) => {
-    const character = String.fromCharCode(Number.parseInt(hex, 16))
-    return /^[A-Za-z0-9._~ -]$/.test(character) ? character : encoded
-  })
-  if (normalized.includes('%')) {
-    throw new Error('Path contains unsupported encoded characters')
+const ambiguousEncodedPathCharacters = /%(?:2f|25|3b|3f|23|5c)/i
+const ambiguousDecodedPathCharacters = /[;?#\\%]/
+
+function hasControlCharacter(value: string) {
+  for (const character of value) {
+    const code = character.charCodeAt(0)
+    if (code <= 0x1f || (code >= 0x7f && code <= 0x9f)) {
+      return true
+    }
   }
+  return false
+}
+
+function normalizePath(path: string) {
+  if (ambiguousEncodedPathCharacters.test(path)) {
+    throw new Error('Path contains ambiguous encoding')
+  }
+
+  let normalized: string
+  try {
+    normalized = decodeURIComponent(path)
+  } catch {
+    throw new Error('Path contains malformed or unsupported encoding')
+  }
+
+  if (ambiguousDecodedPathCharacters.test(normalized)) {
+    throw new Error('Path contains ambiguous characters')
+  }
+  if (hasControlCharacter(normalized)) {
+    throw new Error('Path contains control characters')
+  }
+
   return normalized
 }
 
