@@ -4,7 +4,7 @@ import { userRouter } from './user'
 import { adminRouter } from './admin'
 import { authRouter } from './auth'
 import { publicRouter } from './public'
-import { proxyAuth } from '../util/proxyAuth'
+import { forwardAuthUrl, proxyAuth } from '../util/proxyAuth'
 import appConfig, { sessionDomainReaches } from '../util/config'
 import { logger } from '../util/logger'
 import { transaction } from '../db/db'
@@ -25,8 +25,10 @@ declare global {
 export const router = Router()
 
 router.use(async (req, _res, next) => {
+  // Authz checks are read-only, so do not open a transaction for them
+  const isAuthzRequest = req.path.toLowerCase().startsWith('/authz/')
   // If method is post-put-patch-delete then use transaction
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
+  if (!isAuthzRequest && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase())) {
     await transaction()
   }
   next()
@@ -36,11 +38,9 @@ router.use(async (req, _res, next) => {
 router.use(getUserBySession)
 
 // proxy cookie auth endpoints
-router.all('/authz/forward-auth', getUserByBasicAuth, async (req: Request, res) => {
-  const proto = req.get('x-forwarded-proto')
-  const host = req.get('x-forwarded-host')
-  const path = req.get('x-forwarded-uri')
-  const rawUrl = proto && host ? `${proto}://${host}${path ?? ''}` : null
+// Envoy ext_authz preserves the original method and appends the original path to the forward-auth endpoint
+router.all(/^\/authz\/forward-auth(?:\/|$)/i, getUserByBasicAuth, async (req: Request, res) => {
+  const rawUrl = forwardAuthUrl(req)
   await proxyAuth(rawUrl, 'forward-auth', req, res)
 })
 
