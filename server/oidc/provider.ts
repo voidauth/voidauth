@@ -707,4 +707,8 @@ export async function endUserSessions(userId: string) {
 
     await session.destroy()
   }
+
+  await db().table<OIDCPayload>(TABLES.OIDC_PAYLOADS)
+    .delete()
+    .where({ accountId: userId })
 }
