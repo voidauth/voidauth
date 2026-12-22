@@ -6,49 +6,61 @@ function userCanMfa(user: UserDetails) {
   return loginFactors(availableLoginFactors(user)) > 1
 }
 
+export type LoginIneligibilityReason
+  = | 'no_login_factor'
+    | 'mfa_required'
+    | 'mfa_setup_required'
+    | 'not_approved'
+    | 'expired'
+    | 'email_not_verified'
+
+export function getUserLoginIneligibilityReasons(
+  user: Pick<UserDetails, 'mfaRequired' | 'hasMfaGroup' | 'hasEmail' | 'emailVerified' | 'approved' | 'isAdmin' | 'expiresAt'>,
+  amr: amrFactor[],
+): LoginIneligibilityReason[] {
+  const reasons: LoginIneligibilityReason[] = []
+
+  if (!loginFactors(amr)) {
+    reasons.push('no_login_factor')
+  }
+
+  if (user.mfaRequired && loginFactors(amr) < 2) {
+    reasons.push('mfa_required')
+  }
+
+  if ((user.hasMfaGroup || appConfig.MFA_REQUIRED) && !user.mfaRequired) {
+    reasons.push('mfa_setup_required')
+  }
+
+  if (isUnapproved(user, appConfig.SIGNUP_REQUIRES_APPROVAL)) {
+    reasons.push('not_approved')
+  }
+
+  if (isExpired(user)) {
+    reasons.push('expired')
+  }
+
+  if (isUnverifiedEmail(user, !!appConfig.EMAIL_VERIFICATION)) {
+    reasons.push('email_not_verified')
+  }
+
+  return reasons
+}
+
 /**
  * Determines if a user can login.
  * Checks that session has required factors, user is approved, and email is verified (if required)
  */
 export function userCanLogin(
-  user: Pick<UserDetails, 'mfaRequired' | 'hasMfaGroup' | 'hasTotp' | 'hasEmail' | 'emailVerified' | 'approved' | 'isAdmin'> | undefined,
+  user: Pick<UserDetails,
+    'mfaRequired' | 'hasMfaGroup' | 'hasTotp' | 'hasEmail' | 'emailVerified' | 'approved' | 'isAdmin' | 'expiresAt'> | undefined,
   amr: amrFactor[],
 ): user is UserDetails {
   if (!user) {
     return false
   }
 
-  // If user has no factors, they cannot login
-  if (!loginFactors(amr)) {
-    return false
-  }
-
-  // If user has MFA enabled, they must have it completed
-  if (user.mfaRequired && loginFactors(amr) < 2) {
-    return false
-  }
-
-  // If user is required to have MFA, they must have it enabled
-  if ((user.hasMfaGroup || appConfig.MFA_REQUIRED) && !user.mfaRequired) {
-    return false
-  }
-
-  // Users must be approved to login if required by config
-  if (isUnapproved(user, appConfig.SIGNUP_REQUIRES_APPROVAL)) {
-    return false
-  }
-
-  // Users must not be expired to login
-  if (isExpired(user)) {
-    return false
-  }
-
-  // Users must have a verified email to login if required by config
-  if (isUnverifiedEmail(user, !!appConfig.EMAIL_VERIFICATION)) {
-    return false
-  }
-
-  return true
+  return getUserLoginIneligibilityReasons(user, amr).length === 0
 }
 
 // A user is privileged for email actions with the same requirements as login

@@ -7,6 +7,7 @@ import { errors } from 'oidc-provider'
 import { getCookieKeys, getJWKs, makeKeysValid } from '../db/key'
 import { interactionPolicy } from 'oidc-provider'
 import { isExpired, isUnapproved, isUnverifiedEmail, loginFactors, type amrFactor } from '@shared/user'
+import { getUserLoginIneligibilityReasons } from '../util/auth'
 import assert from 'assert'
 import { hasAmbiguousUrl, hrefIsWildcardMatch, wildcardRedirect } from '@shared/url'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -45,9 +46,143 @@ declare module 'oidc-provider' {
   }
 }
 
+function createOIDCProviderError(options: {
+  cause?: unknown
+  error: string
+  error_description?: string | undefined
+  error_detail?: string | undefined
+  expose: boolean
+  statusCode: number
+  status: number
+  allow_redirect: boolean
+  message: string
+  name: string
+}) {
+  const error = new errors.OIDCProviderError(options.status, options.message)
+  // set all error fields from the options object
+  error.cause = options.cause
+  error.error = options.error
+  error.error_description = options.error_description
+  error.error_detail = options.error_detail
+  error.expose = options.expose
+  error.statusCode = options.statusCode
+  error.status = options.status
+  error.allow_redirect = options.allow_redirect
+  error.message = options.message
+  error.name = options.name
+  return error
+}
+
 /**
  * Provider Configuration
  */
+
+async function assertAccountEligibility(clientId: string | undefined, accountId: string | undefined, amr: amrFactor[]) {
+  if (!accountId) {
+    return
+  }
+
+  const user = await getUserById(accountId)
+  if (!user) {
+    throw createOIDCProviderError({
+      statusCode: 403,
+      error: 'account_not_found',
+      error_description: 'account is no longer available',
+      allow_redirect: false,
+      status: 403,
+      expose: true,
+      name: 'account_not_found',
+      message: 'account_not_found',
+    })
+  }
+
+  const reasons = getUserLoginIneligibilityReasons(user, amr)
+
+  if (reasons.includes('not_approved')) {
+    throw createOIDCProviderError({
+      statusCode: 403,
+      error: 'user_not_approved',
+      error_description: 'user has not been approved to login',
+      allow_redirect: false,
+      status: 403,
+      expose: true,
+      name: 'user_not_approved',
+      message: 'user_not_approved',
+    })
+  }
+
+  if (reasons.includes('expired')) {
+    throw createOIDCProviderError({
+      statusCode: 403,
+      error: 'user_expired',
+      error_description: 'user account access has expired',
+      allow_redirect: false,
+      status: 403,
+      expose: true,
+      name: 'user_expired',
+      message: 'user_expired',
+    })
+  }
+
+  if (reasons.includes('email_not_verified')) {
+    throw createOIDCProviderError({
+      statusCode: 403,
+      error: 'user_email_not_validated',
+      error_description: 'user email address does not exist or is not validated',
+      allow_redirect: false,
+      status: 403,
+      expose: true,
+      name: 'user_email_not_validated',
+      message: 'user_email_not_validated',
+    })
+  }
+
+  if (reasons.includes('no_login_factor')) {
+    throw new errors.LoginRequired('fresh authentication is required')
+  }
+
+  if (reasons.includes('mfa_required')) {
+    throw new errors.LoginRequired('fresh MFA authentication is required')
+  }
+
+  if (reasons.includes('mfa_setup_required')) {
+    throw new errors.LoginRequired('MFA setup is required')
+  }
+
+  if (clientId) {
+    const client = await getClient(clientId)
+    if (client?.require_mfa && loginFactors(amr) < 2) {
+      throw new errors.LoginRequired('fresh MFA authentication is required')
+    }
+  }
+}
+
+async function assertClientGroupAccess(clientId: string | undefined, accountId: string | undefined) {
+  if (!clientId || !accountId) {
+    return
+  }
+
+  const client = await getClient(clientId)
+  if (!client?.groups.length) {
+    return
+  }
+
+  const user = await getUserById(accountId)
+  if (user && (user.groups.some(g => g.name === ADMIN_GROUP) || user.groups.some(g => client.groups.includes(g.name)))) {
+    return
+  }
+
+  throw createOIDCProviderError({
+    statusCode: 403,
+    error: 'user_group_missing',
+    error_description: 'missing any security group that would give access to the resource',
+    allow_redirect: false,
+    status: 403,
+    expose: true,
+    name: 'user_group_missing',
+    message: 'user_group_missing',
+  })
+}
 
 // Modify consent interaction policy to check for user and client groups
 const { Check, base } = interactionPolicy
@@ -137,35 +272,6 @@ loginPromptPolicy.checks.add(new Check('user_mfa_required',
 ))
 
 const consentPromptPolicy = modifiedInteractionPolicy.get('consent') as interactionPolicy.Prompt
-
-async function assertClientGroupAccess(clientId: string | undefined, accountId: string | undefined) {
-  if (!clientId || !accountId) {
-    return
-  }
-
-  const client = await getClient(clientId)
-  if (!client?.groups.length) {
-    return
-  }
-
-  const user = await getUserById(accountId)
-  if (user && (user.groups.some(g => g.name === ADMIN_GROUP) || user.groups.some(g => client.groups.includes(g.name)))) {
-    return
-  }
-
-  const error: errors.OIDCProviderError = {
-    statusCode: 403,
-    error: 'user_group_missing',
-    error_description: 'missing any security group that would give access to the resource',
-    allow_redirect: false,
-    status: 403,
-    expose: true,
-    name: 'user_group_missing',
-    message: 'user_group_missing',
-  }
-  throw error
-}
-
 consentPromptPolicy.checks.add(new Check('user_group_missing',
   'missing any security group that would give access to the resource',
   'user_group_missing', async (ctx) => {
@@ -241,7 +347,7 @@ consentPromptPolicy.checks.add(new Check('proxyauth_url_invalid',
           message: errorMessage + `. redirect_url = ${String(oidc.params?.redirect_uri)}`,
         }] })
         // Throw oidc error
-        const error: errors.OIDCProviderError = {
+        throw createOIDCProviderError({
           statusCode: status,
           error: errorName,
           error_description: errorMessage,
@@ -250,8 +356,7 @@ consentPromptPolicy.checks.add(new Check('proxyauth_url_invalid',
           expose: true,
           name: 'proxyauth_url_invalid',
           message: 'proxyauth_url_invalid',
-        }
-        throw error
+        })
       }
     }
 
@@ -433,12 +538,16 @@ async function getNextConfig() {
     },
     loadExistingGrant: async (ctx) => {
       const { oidc } = ctx
+      const amr = (oidc.session?.amr ?? []) as amrFactor[]
+      await assertAccountEligibility(oidc.client?.clientId, oidc.session?.accountId, amr)
       await assertClientGroupAccess(oidc.client?.clientId, oidc.session?.accountId)
       const grantId = oidc.result?.consent?.grantId || (oidc.client && oidc.session?.grantIdFor(oidc.client.clientId))
       return grantId ? oidc.provider.Grant.find(grantId) : undefined
     },
     extraTokenClaims: async (ctx, token) => {
       const accountId = 'accountId' in token ? token.accountId : undefined
+      const amr = (ctx.oidc.refreshToken?.amr ?? ctx.oidc.session?.amr ?? []) as amrFactor[]
+      await assertAccountEligibility(ctx.oidc.client?.clientId, accountId, amr)
       await assertClientGroupAccess(ctx.oidc.client?.clientId, accountId)
       return undefined
     },

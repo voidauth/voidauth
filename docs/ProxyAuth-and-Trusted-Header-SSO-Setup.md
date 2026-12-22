@@ -54,10 +54,10 @@ In order to use NGINX or NGINX Proxy Manager, you should make a `snippets/` dire
 
 `proxy.conf`
 ``` conf
-proxy_set_header Host $host;
-proxy_set_header X-Original-URL $scheme://$http_host$request_uri;
+proxy_set_header Host $host$is_request_port$request_port;
+proxy_set_header X-Original-URL $scheme://$host$is_request_port$request_port$request_uri;
 proxy_set_header X-Forwarded-Proto $scheme;
-proxy_set_header X-Forwarded-Host $http_host;
+proxy_set_header X-Forwarded-Host $host$is_request_port$request_port;
 proxy_set_header X-Forwarded-URI $request_uri;
 proxy_set_header X-Forwarded-For $remote_addr;
 ```

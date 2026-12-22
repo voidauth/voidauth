@@ -9,28 +9,11 @@ import { logger } from './logger'
 import { convertUrlToDomain, hasAmbiguousUrl } from '@shared/url'
 
 // proxy auth common
-export async function proxyAuth(rawUrl: string | null | undefined, method: 'forward-auth' | 'auth-request', req: Request, res: Response) {
+export async function proxyAuth(rawUrl: string, method: 'forward-auth' | 'auth-request', req: Request, res: Response) {
   const url = rawUrl ? URL.parse(rawUrl) : null
-  if (!rawUrl || !url) {
-    if (method === 'forward-auth') {
-      logger({
-        level: 'error',
-        message: 'Invalid x-forwarded headers in ProxyAuth Domain request.',
-        errors: [{
-          message: 'X-Forwarded-* headers in a ProxyAuth Domain request were not properly set.',
-        }],
-      })
-    } else {
-      logger({
-        level: 'error',
-        message: 'Invalid X-Original-Url header in ProxyAuth Domain request.',
-        errors: [{
-          message: 'X-Original-Url header in a ProxyAuth Domain request was not properly set.',
-        }],
-      })
-    }
-    res.sendStatus(400)
-    return
+  if (!url) {
+    // This should not happen
+    throw new Error('Invalid rawUrl or URL parsing failed.')
   }
 
   if (hasAmbiguousUrl(rawUrl)) {

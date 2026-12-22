@@ -41,12 +41,55 @@ router.all('/authz/forward-auth', getUserByBasicAuth, async (req: Request, res) 
   const host = req.get('x-forwarded-host')
   const path = req.get('x-forwarded-uri')
   const rawUrl = proto && host ? `${proto}://${host}${path ?? ''}` : null
+
+  const url = rawUrl ? URL.parse(rawUrl) : null
+  if (!rawUrl || !url) {
+    logger({
+      level: 'error',
+      message: 'Invalid X-Forwarded headers in ProxyAuth Domain request.',
+      errors: [{
+        message: 'X-Forwarded-* headers in a ProxyAuth Domain request were not properly set.',
+      }],
+    })
+    res.sendStatus(400)
+    return
+  }
+
   await proxyAuth(rawUrl, 'forward-auth', req, res)
 })
 
 router.all('/authz/auth-request', getUserByBasicAuth, async (req: Request, res) => {
-  const headerUrl = req.get('x-original-url')
-  await proxyAuth(headerUrl, 'auth-request', req, res)
+  const rawUrl = req.get('x-original-url')
+
+  const url = rawUrl ? URL.parse(rawUrl) : null
+  if (!rawUrl || !url) {
+    logger({
+      level: 'error',
+      message: 'Invalid X-Original-Url header in ProxyAuth Domain request.',
+      errors: [{
+        message: 'X-Original-Url header in a ProxyAuth Domain request was not properly set.',
+      }],
+    })
+    res.sendStatus(400)
+    return
+  }
+
+  // Make sure the request host matches the hostname in the X-Original-Url header
+  // This catches mismatched hosts, which can cause authentication bypass on some reverse proxy configurations (nginx)
+  const requestHost = URL.parse(`${url.protocol}//${req.get('host') ?? ''}`)?.hostname
+  if (!requestHost || requestHost !== url.hostname) {
+    logger({
+      level: 'error',
+      message: 'X-Original-Url header hostname does not match Host header.',
+      errors: [{
+        message: 'X-Original-URL hostname does not match request Host.',
+      }],
+    })
+    res.sendStatus(400)
+    return
+  }
+
+  await proxyAuth(rawUrl, 'auth-request', req, res)
 })
 
 router.get('/cb',
