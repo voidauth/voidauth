@@ -813,7 +813,17 @@ http://localhost:*
 ```
 
 > [!NOTE]
-> Depending on your Browser restrictions, the redirect from the VoidAuth WebLogin back to the App does not work properly (e.g. Brave with default data protection settings). If so, just copy the auth link from the Opencloud Desktop app and paste it into e.g. Firefox (confirmed working).
+> By default, VoidAuth sends a strict `Content-Security-Policy` header (`form-action 'self' https:; upgrade-insecure-requests`). In Chromium-based browsers (such as Brave, Chrome, or Edge), `form-action` also restricts HTTP redirects after form submission—which blocks the OAuth/OIDC callback to the OpenCloud Desktop client (`http://127.0.0.1` / `http://localhost`) as well as the mobile apps (`oc://android.opencloud.eu` and `oc://ios.opencloud.eu`).
+>
+> **How to fix this permanently (Reverse Proxy):**
+> Override the `Content-Security-Policy` response header on your reverse proxy (e.g. NPM/Pangolin/Caddy) for your VoidAuth domain to allow local loopback ports and the `oc:` custom URL scheme in `form-action` (and remove `upgrade-insecure-requests` so `http://127.0.0.1` is not forced to HTTPS):
+>
+> ```text
+> Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' data: https://gstatic.com;form-action 'self' https: http://127.0.0.1:* http://localhost:* oc:;frame-ancestors 'self';img-src 'self' data: https:;object-src 'none';script-src 'self' 'unsafe-inline';script-src-attr 'none';style-src 'self' 'unsafe-inline' https://googleapis.com
+> ```
+>
+> **Client-side workaround (Desktop only):**
+> If you cannot modify your reverse proxy headers, copy the authorization link from the OpenCloud Desktop app and complete the login in Firefox (which does not enforce `form-action` on post-submission redirects).
 
 <br>
 
