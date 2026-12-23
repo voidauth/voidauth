@@ -4,6 +4,7 @@ import tls from 'node:tls'
 import appConfig from '../util/config'
 import { logger, purgeAsyncLog } from '../util/logger'
 import { checkPasswordHash } from '../db/user'
+import { getPasswordLockoutUntil, recordPasswordFailure } from '../db/passwordAttempt'
 import { userCanLogin } from '../util/auth'
 import {
   dnEqual,
@@ -252,7 +253,21 @@ async function handleBind(connection: LDAPConnection, messageId: number, op: BER
 
     // not using defined bind dn, check if it is a user
     const user = await getLDAPUserIdByDN(dn)
-    if (!user || !password || !await checkPasswordHash(user.id, password)) {
+    if (!user || !password) {
+      logger({ level: 'debug', message: 'LDAP bind request with invalid user credentials' })
+      connection.socket.write(ldapResult(messageId, 0x61, RESULT_INVALID_CREDENTIALS))
+      return
+    }
+
+    // deny binds while the account is locked out from repeated password failures
+    if (await getPasswordLockoutUntil(user.id)) {
+      logger({ level: 'debug', message: 'LDAP bind request denied due to active password lockout' })
+      connection.socket.write(ldapResult(messageId, 0x61, RESULT_INVALID_CREDENTIALS))
+      return
+    }
+
+    if (!await checkPasswordHash(user.id, password)) {
+      await recordPasswordFailure(user.id)
       logger({ level: 'debug', message: 'LDAP bind request with invalid user credentials' })
       connection.socket.write(ldapResult(messageId, 0x61, RESULT_INVALID_CREDENTIALS))
       return

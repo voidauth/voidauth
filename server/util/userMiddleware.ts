@@ -1,6 +1,7 @@
 import type { UserDetails, CurrentUserPrivateDetails } from '@shared/api-response/UserDetails'
 import type { amrFactor } from '@shared/user'
 import { checkPasswordHash, getUserById, getUserByInput } from '../db/user'
+import { getPasswordLockoutUntil, recordPasswordFailure } from '../db/passwordAttempt'
 import { getSession } from '../oidc/provider'
 import { getInteractionDetails } from '../routes/interaction'
 import {
@@ -126,7 +127,23 @@ export const getUserByBasicAuth = rateLimit({
       const [, base64Credentials] = authorizationHeader.split(' ')
       const [username, password] = base64Credentials ? Buffer.from(base64Credentials, 'base64').toString().split(':') : []
       const user = username ? await getUserByInput(username) : undefined
-      if (!user || !password || !await checkPasswordHash(user.id, password)) {
+      if (!user || !password) {
+        // Invalid auth header, rate-limit this request
+        return false
+      }
+
+      // deny basic auth while the account is locked out from repeated password failures
+      if (await getPasswordLockoutUntil(user.id)) {
+        logger({
+          level: 'debug',
+          message: 'Basic auth denied due to active password lockout',
+          user: { id: user.id, username: user.username, source: 'authorization-header', amr: ['pwd'] },
+        })
+        return false
+      }
+
+      if (!await checkPasswordHash(user.id, password)) {
+        await recordPasswordFailure(user.id)
         // Invalid auth header, rate-limit this request
         return false
       }
