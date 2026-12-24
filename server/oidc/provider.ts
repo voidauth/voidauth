@@ -546,7 +546,11 @@ async function getNextConfig() {
     },
     extraTokenClaims: async (ctx, token) => {
       const accountId = 'accountId' in token ? token.accountId : undefined
-      const amr = (ctx.oidc.refreshToken?.amr ?? ctx.oidc.session?.amr ?? []) as amrFactor[]
+      const amr = (ctx.oidc.refreshToken?.amr
+        ?? ctx.oidc.authorizationCode?.amr
+        ?? ctx.oidc.deviceCode?.amr
+        ?? ctx.oidc.session?.amr
+        ?? []) as amrFactor[]
       await assertAccountEligibility(ctx.oidc.client?.clientId, accountId, amr)
       await assertClientGroupAccess(ctx.oidc.client?.clientId, accountId)
       return undefined
