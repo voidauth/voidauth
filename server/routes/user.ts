@@ -12,13 +12,15 @@ import { deleteUserPasskey, deleteUserPasskeys, getUserPasskeys, getUserPasskeys
 import type { OIDCPayload } from '@shared/db/OIDCPayload'
 import { TABLES } from '@shared/db'
 import type { TOTP } from '@shared/db/TOTP'
+import { countRecoveryCodes, createRecoveryCodes, deleteRecoveryCodes } from '../db/recoveryCode'
+import type { RecoveryCodesResponse } from '@shared/api-response/RecoveryCodesResponse'
 import { argon2 } from '../util/argon2id'
 import { zodValidate } from '../util/zodValidate'
 import { passwordStrength } from '../util/zxcvbn'
 import { checkCanLogin, checkPrivilegedForEmail, checkUserExists } from '../util/authMiddleware'
 import type { PasskeyResponse } from '@shared/api-response/PasskeyResponse'
 import zod from 'zod'
-import type { CurrentUserDetails, UserApp } from '@shared/api-response/UserDetails'
+import type { CurrentUserDetails, CurrentUserPrivateResponse, UserApp } from '@shared/api-response/UserDetails'
 import { deleteUserAvatar, getAvatarUrl, replaceUserAvatar } from '../db/avatar'
 import { imageUpload, InvalidImageError, normalizeUploadedImage } from '../util/uploadedImage'
 import type { AvatarResponse } from '@shared/api-response/AvatarResponse'
@@ -43,6 +45,7 @@ userRouter.get('/me',
       emailVerified: !!user.emailVerified,
       mfaRequired: !!user.mfaRequired,
       hasTotp: user.hasTotp,
+      hasRecoveryCodes: user.hasRecoveryCodes,
       hasPasskeys: user.hasPasskeys,
       hasVerifyPasskeys: user.hasVerifyPasskeys,
       expiresAt: user.expiresAt,
@@ -163,7 +166,7 @@ userRouter.delete('/avatar', async (req, res) => {
 })
 
 userRouter.get('/me/private',
-  (req, res) => {
+  async (req, res) => {
     const user = req.user
 
     if (!user) {
@@ -171,7 +174,7 @@ userRouter.get('/me/private',
       return
     }
 
-    res.send(user)
+    res.send({ ...user, recoveryCodesRemaining: await countRecoveryCodes(user.id) } satisfies CurrentUserPrivateResponse)
     return
   },
 )
@@ -335,7 +338,7 @@ userRouter.delete('/password', async (req, res) => {
   res.send()
 })
 
-// Disable user Mfa and remove any Totp
+// Disable user Mfa and remove any Totp and recovery codes
 userRouter.delete('/mfa', async (req, res) => {
   const user = req.user
   if (!user) {
@@ -343,15 +346,33 @@ userRouter.delete('/mfa', async (req, res) => {
     return
   }
 
-  if (!user.mfaRequired && !user.hasTotp) {
+  if (!user.mfaRequired && !user.hasTotp && !user.hasRecoveryCodes) {
     res.sendStatus(404)
     return
   }
 
-  await db().table<TOTP>(TABLES.TOTP).delete().where({ userId: user.id })
   await db().table<User>(TABLES.USER).update({ mfaRequired: false }).where({ id: user.id })
+  await db().table<TOTP>(TABLES.TOTP).delete().where({ userId: user.id })
+  await deleteRecoveryCodes(user.id)
 
   res.send()
+})
+
+// Regenerate and replace recovery codes
+userRouter.post('/mfa/recovery_codes', async (req, res) => {
+  const user = req.user
+  if (!user) {
+    res.sendStatus(500)
+    return
+  }
+
+  const codes = await createRecoveryCodes(user.id)
+  if (!codes) {
+    res.sendStatus(400)
+    return
+  }
+
+  res.send({ codes } satisfies RecoveryCodesResponse)
 })
 
 // Delete a user

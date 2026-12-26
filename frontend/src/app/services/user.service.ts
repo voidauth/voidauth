@@ -4,9 +4,10 @@ import type { UpdateProfile } from '@shared/api-request/UpdateProfile'
 import type { UpdateEmail } from '@shared/api-request/UpdateEmail'
 import type { UpdatePassword } from '@shared/api-request/UpdatePassword'
 import { firstValueFrom } from 'rxjs'
-import type { CurrentUserDetails, CurrentUserPrivateDetails, UserApp } from '@shared/api-response/UserDetails'
+import type { CurrentUserDetails, CurrentUserPrivateResponse, UserApp } from '@shared/api-response/UserDetails'
 import type { PasskeyResponse } from '@shared/api-response/PasskeyResponse'
 import type { AvatarResponse } from '@shared/api-response/AvatarResponse'
+import type { RecoveryCodesResponse } from '@shared/api-response/RecoveryCodesResponse'
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +16,7 @@ export class UserService {
   private http = inject(HttpClient)
 
   private me?: Promise<CurrentUserDetails>
-  private privMe?: Promise<CurrentUserPrivateDetails>
+  private privMe?: Promise<CurrentUserPrivateResponse>
 
   async getMyUser(options?: {
     disableCache?: boolean
@@ -31,7 +32,7 @@ export class UserService {
     disableCache?: boolean
   }) {
     if (!this.privMe || !!options?.disableCache) {
-      this.privMe = firstValueFrom(this.http.get<CurrentUserPrivateDetails>(`/api/user/me/private`))
+      this.privMe = firstValueFrom(this.http.get<CurrentUserPrivateResponse>(`/api/user/me/private`))
     }
 
     return this.privMe
@@ -93,6 +94,10 @@ export class UserService {
 
   async disabledMfa() {
     return firstValueFrom(this.http.delete<null>('/api/user/mfa'))
+  }
+
+  async generateRecoveryCodes() {
+    return firstValueFrom(this.http.post<RecoveryCodesResponse>('/api/user/mfa/recovery_codes', null))
   }
 
   async deleteUser() {

@@ -1,0 +1,17 @@
+.warning {
+  font-weight: bold;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14em, 1fr));
+  gap: 8px 24px;
+  padding: 0;
+  list-style: none;
+  font-family: monospace;
+  font-size: 1.1em;
+
+  li {
+    user-select: all;
+  }
+}
