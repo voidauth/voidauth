@@ -369,7 +369,7 @@ export class UpsertClientComponent implements OnInit {
     if (!file) {
       return
     }
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(file.type) || file.size > 2 * 1024 * 1024) {
       this.snackbarService.error(String(this.translateService.instant('admin.client.messages.logo-invalid-file')))
       return
     }

@@ -12,8 +12,13 @@ export class InvalidImageError extends Error {
   }
 }
 
-export async function normalizeUploadedImage(buffer: Buffer): Promise<{ buffer: Buffer, extension: string }> {
-  const image = (await getSharp())(buffer, { limitInputPixels: 12000000 })
+export async function normalizeUploadedImage(buffer: Buffer, allowSvg = false): Promise<{ buffer: Buffer, extension: string }> {
+  const sharp = await getSharp()
+  if (allowSvg && (await sharp(buffer, { limitInputPixels: false }).metadata()).format === 'svg') {
+    return { buffer, extension: 'svg' }
+  }
+
+  const image = sharp(buffer, { limitInputPixels: 12000000 })
   const metadata = await image.metadata()
   const expectedFormats = ['png', 'jpeg', 'webp']
   if (typeof metadata.format !== 'string' || !expectedFormats.includes(metadata.format)
