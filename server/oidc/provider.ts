@@ -536,14 +536,6 @@ async function getNextConfig() {
       }
       return code.scopes.has('offline_access') || (client.applicationType === 'web' && client.clientAuthMethod === 'none')
     },
-    loadExistingGrant: async (ctx) => {
-      const { oidc } = ctx
-      // const amr = (oidc.session?.amr ?? []) as amrFactor[]
-      // await assertAccountEligibility(oidc.client?.clientId, oidc.session?.accountId, amr)
-      await assertClientGroupAccess(oidc.client?.clientId, oidc.session?.accountId)
-      const grantId = oidc.result?.consent?.grantId || (oidc.client && oidc.session?.grantIdFor(oidc.client.clientId))
-      return grantId ? oidc.provider.Grant.find(grantId) : undefined
-    },
     extraTokenClaims: async (ctx, token) => {
       const accountId = 'accountId' in token ? token.accountId : undefined
       const amr = (ctx.oidc.refreshToken?.amr

@@ -74,21 +74,6 @@ router.all('/authz/auth-request', getUserByBasicAuth, async (req: Request, res) 
     return
   }
 
-  // Make sure the request host matches the hostname in the X-Original-Url header
-  // This catches mismatched hosts, which can cause authentication bypass on some reverse proxy configurations (nginx)
-  const requestHost = URL.parse(`${url.protocol}//${req.get('host') ?? ''}`)?.hostname
-  if (!requestHost || requestHost !== url.hostname) {
-    logger({
-      level: 'error',
-      message: 'X-Original-Url header hostname does not match Host header.',
-      errors: [{
-        message: 'X-Original-URL hostname does not match request Host.',
-      }],
-    })
-    res.sendStatus(400)
-    return
-  }
-
   await proxyAuth(rawUrl, 'auth-request', req, res)
 })
 
