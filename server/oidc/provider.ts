@@ -138,11 +138,11 @@ async function assertAccountEligibility(clientId: string | undefined, accountId:
   }
 
   if (reasons.includes('no_login_factor')) {
-    throw new errors.LoginRequired('fresh authentication is required')
+    throw new errors.LoginRequired('authentication is required')
   }
 
   if (reasons.includes('mfa_required')) {
-    throw new errors.LoginRequired('fresh MFA authentication is required')
+    throw new errors.LoginRequired('MFA authentication is required')
   }
 
   if (reasons.includes('mfa_setup_required')) {
@@ -152,7 +152,7 @@ async function assertAccountEligibility(clientId: string | undefined, accountId:
   if (clientId) {
     const client = await getClient(clientId)
     if (client?.require_mfa && loginFactors(amr) < 2) {
-      throw new errors.LoginRequired('fresh MFA authentication is required')
+      throw new errors.LoginRequired('MFA authentication is required')
     }
   }
 }
@@ -538,8 +538,8 @@ async function getNextConfig() {
     },
     loadExistingGrant: async (ctx) => {
       const { oidc } = ctx
-      const amr = (oidc.session?.amr ?? []) as amrFactor[]
-      await assertAccountEligibility(oidc.client?.clientId, oidc.session?.accountId, amr)
+      // const amr = (oidc.session?.amr ?? []) as amrFactor[]
+      // await assertAccountEligibility(oidc.client?.clientId, oidc.session?.accountId, amr)
       await assertClientGroupAccess(oidc.client?.clientId, oidc.session?.accountId)
       const grantId = oidc.result?.consent?.grantId || (oidc.client && oidc.session?.grantIdFor(oidc.client.clientId))
       return grantId ? oidc.provider.Grant.find(grantId) : undefined
