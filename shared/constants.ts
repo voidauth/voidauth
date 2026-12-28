@@ -4,6 +4,9 @@ export const ADMIN_USER = 'auth_admin' as const
 export const USERNAME_REGEX = /^[A-Za-z0-9_]{1,32}$/
 export const CUSTOM_CLAIM_REGEX = /^[a-zA-Z0-9_]{1,255}$/
 
+// Maximum length of a password, mostly needed for DoS protection (zxcvbn can be slow when checking password strength)
+export const MAX_PASSWORD_LENGTH = 128
+
 // Paths that the server might redirect the frontend toward
 export const REDIRECT_PATHS = {
   LOGIN: 'login',

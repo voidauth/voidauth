@@ -5,7 +5,7 @@ import { AuthService } from '../../services/auth.service'
 import { SnackbarService } from '../../services/snackbar.service'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { PasswordSetComponent } from '../../components/password-reset/password-set.component'
-import { REDIRECT_PATHS } from '@shared/constants'
+import { MAX_PASSWORD_LENGTH, REDIRECT_PATHS } from '@shared/constants'
 import { HttpErrorResponse } from '@angular/common/http'
 import { SpinnerService } from '../../services/spinner.service'
 import { ConfigService } from '../../services/config.service'
@@ -35,14 +35,14 @@ export class ResetPasswordComponent implements OnInit {
           value: '',
           disabled: false,
         },
-        [Validators.required],
+        [Validators.required, Validators.maxLength(MAX_PASSWORD_LENGTH)],
       ),
       confirmPassword: new FormControl<string>(
         {
           value: '',
           disabled: false,
         },
-        [Validators.required],
+        [Validators.required, Validators.maxLength(MAX_PASSWORD_LENGTH)],
       ),
     },
     {

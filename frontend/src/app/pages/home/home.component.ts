@@ -17,6 +17,7 @@ import { ConfirmComponent } from '../../dialogs/confirm/confirm.component'
 import { TotpRegisterComponent } from '../../dialogs/totp-register/totp-register.component'
 import { PasskeyEditDialog } from '../../dialogs/passkey-edit/passkey-edit.component'
 import { isValidEmail } from '../../validators/validators'
+import { MAX_PASSWORD_LENGTH } from '@shared/constants'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { AsyncPipe } from '@angular/common'
 import type { PasskeyResponse } from '@shared/api-response/PasskeyResponse'
@@ -75,14 +76,14 @@ export class HomeComponent implements OnInit, OnDestroy {
           value: '',
           disabled: false,
         },
-        [Validators.required],
+        [Validators.required, Validators.maxLength(MAX_PASSWORD_LENGTH)],
       ),
       confirmPassword: new FormControl<string>(
         {
           value: '',
           disabled: false,
         },
-        [Validators.required],
+        [Validators.required, Validators.maxLength(MAX_PASSWORD_LENGTH)],
       ),
     },
     {

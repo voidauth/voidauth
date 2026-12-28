@@ -14,7 +14,7 @@ import { TABLES } from '@shared/db'
 import type { TOTP } from '@shared/db/TOTP'
 import { argon2 } from '../util/argon2id'
 import { zodValidate } from '../util/zodValidate'
-import { passwordStrength } from '../util/zxcvbn'
+import { passwordStrength } from '@shared/passwordStrength'
 import { checkCanLogin, checkPrivilegedForEmail, checkUserExists } from '../util/authMiddleware'
 import type { PasskeyResponse } from '@shared/api-response/PasskeyResponse'
 import zod from 'zod'
@@ -203,7 +203,7 @@ userRouter.patch('/password',
 
     const { newPassword } = req.body
 
-    if (passwordStrength(newPassword).score < appConfig.PASSWORD_STRENGTH) {
+    if (passwordStrength(newPassword) < appConfig.PASSWORD_STRENGTH) {
       res.status(422).send({ message: 'Password is not strong enough.' })
       return
     }

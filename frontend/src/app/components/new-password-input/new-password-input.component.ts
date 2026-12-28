@@ -1,9 +1,9 @@
 import { Component, inject, input, model, type OnInit, ChangeDetectionStrategy } from '@angular/core'
 import { ReactiveFormsModule, type FormControl } from '@angular/forms'
-import { catchError, debounceTime, distinctUntilChanged, from, map, of, switchMap } from 'rxjs'
+import { debounceTime, distinctUntilChanged, map } from 'rxjs'
 import { MaterialModule } from '../../material-module'
 import { ConfigService } from '../../services/config.service'
-import { UserService } from '../../services/user.service'
+import { PasswordStrengthService } from '../../services/password-strength.service'
 import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
@@ -24,7 +24,7 @@ export class NewPasswordInputComponent implements OnInit {
   minScore = 3
 
   configService = inject(ConfigService)
-  userService = inject(UserService)
+  passwordStrengthService = inject(PasswordStrengthService)
 
   ngOnInit() {
     void this.configService.getConfig().then((c) => {
@@ -40,11 +40,11 @@ export class NewPasswordInputComponent implements OnInit {
           return value
         }),
         debounceTime(500),
-        switchMap((v) => {
+        map((v) => {
           if (!v) {
-            return of({ score: -1 })
+            return { score: -1 }
           }
-          return from(this.userService.passwordStrength(v)).pipe(catchError(() => of({ score: -1 })))
+          return { score: this.passwordStrengthService.score(v) }
         }),
       )
       .subscribe(({ score }) => {

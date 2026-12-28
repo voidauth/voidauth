@@ -11,7 +11,7 @@ import { resetPasswordValidator } from '@shared/api-request/ResetPassword'
 import type { User } from '@shared/db/User'
 import { createPasskey, createPasskeyRegistrationOptions, getRegistrationInfo } from '../util/passkey'
 import { getUserPasskeys } from '../db/passkey'
-import { passwordStrength } from '../util/zxcvbn'
+import { passwordStrength } from '@shared/passwordStrength'
 import { logger } from '../util/logger'
 import { argon2 } from '../util/argon2id'
 import { createPasswordReset } from '../db/passwordReset'
@@ -43,16 +43,6 @@ publicRouter.get('/config', (_req, res) => {
 
   res.send(configResponse)
 })
-
-publicRouter.post('/passwordStrength',
-  zodValidate({
-    body: {
-      password: zod.string(),
-    },
-  }), (req, res) => {
-    const { password } = req.body
-    res.send(passwordStrength(password))
-  })
 
 publicRouter.post('/send_password_reset',
   zodValidate({
@@ -93,7 +83,7 @@ publicRouter.post('/reset_password',
   zodValidate({ body: resetPasswordValidator }), async (req, res) => {
     const { userId, challenge, newPassword } = req.body
 
-    if (passwordStrength(newPassword).score < appConfig.PASSWORD_STRENGTH) {
+    if (passwordStrength(newPassword) < appConfig.PASSWORD_STRENGTH) {
       res.status(422).send({ message: 'Password is not strong enough.' })
       return
     }
