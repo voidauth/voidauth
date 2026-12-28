@@ -1,8 +1,8 @@
 import type { SchemaInfer } from '@shared/utils'
-import zod from 'zod'
+import { passwordValidator } from '@shared/validators'
 
 export const updatePasswordValidator = {
-  newPassword: zod.string(),
+  newPassword: passwordValidator,
 } as const
 
 export type UpdatePassword = SchemaInfer<typeof updatePasswordValidator>

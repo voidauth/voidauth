@@ -1,6 +1,9 @@
+import { MAX_PASSWORD_LENGTH } from './constants'
 import zod from 'zod'
 
 export const emptyString = zod.string().max(0)
+
+export const passwordValidator = zod.string().max(MAX_PASSWORD_LENGTH)
 
 export const coerceEmailOrNull = zod.union([
   emptyString,

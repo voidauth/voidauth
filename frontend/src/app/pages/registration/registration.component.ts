@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router'
 import { HttpErrorResponse } from '@angular/common/http'
 import { ValidationErrorPipe } from '../../pipes/ValidationErrorPipe'
 import { SnackbarService } from '../../services/snackbar.service'
-import { USERNAME_REGEX } from '@shared/constants'
+import { MAX_PASSWORD_LENGTH, USERNAME_REGEX } from '@shared/constants'
 import { ConfigService } from '../../services/config.service'
 import { NewPasswordInputComponent } from '../../components/new-password-input/new-password-input.component'
 import { SpinnerService } from '../../services/spinner.service'
@@ -62,7 +62,7 @@ export class RegistrationComponent implements OnInit {
     ),
   })
 
-  passwordControl = new FormControl<string>('')
+  passwordControl = new FormControl<string>('', [Validators.maxLength(MAX_PASSWORD_LENGTH)])
 
   public invitation?: InvitationBasic
 

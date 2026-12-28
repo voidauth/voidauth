@@ -53,8 +53,8 @@ import { logger } from '../util/logger'
 import { argon2 } from '../util/argon2id'
 import { zodValidate } from '../util/zodValidate'
 import zod from 'zod'
-import { passkeyAuthenticationValidator, passkeyRegistrationValidator } from '../../shared/validators'
-import { passwordStrength } from '../util/zxcvbn'
+import { passwordValidator, passkeyAuthenticationValidator, passkeyRegistrationValidator } from '../../shared/validators'
+import { passwordStrength } from '@shared/passwordStrength'
 import { checkCanLogin,
   checkPrivilegedForPasskeyCreate,
   checkPrivilegedForTotpCreate,
@@ -347,12 +347,12 @@ router.post('/register',
   zodValidate({
     body: {
       ...registerUserValidator,
-      password: zod.string(),
+      password: passwordValidator,
     },
   }), async (req, res) => {
     const registration = req.body
 
-    if (passwordStrength(registration.password).score < appConfig.PASSWORD_STRENGTH) {
+    if (passwordStrength(registration.password) < appConfig.PASSWORD_STRENGTH) {
       res.status(422).send({ message: 'Password is not strong enough.' })
       return
     }
