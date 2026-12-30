@@ -9,6 +9,8 @@ import { isAdminGuard } from './guards/is-admin.guard'
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent), canActivate: [LoginGuard] },
 
+  { path: 'profile', loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent), canActivate: [LoginGuard] },
+
   { path: REDIRECT_PATHS.LOGIN, loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent), data: { pageBackground: true } },
 
   { path: REDIRECT_PATHS.MFA, loadComponent: () => import('./pages/mfa/mfa.component').then(m => m.MfaComponent), data: { pageBackground: true } },
