@@ -90,9 +90,11 @@ adminRouter.post('/client/:client_id/logo',
 
     let normalizedLogo: { buffer: Buffer, extension: string }
     try {
-      normalizedLogo = await normalizeUploadedImage(req.file.buffer)
+      normalizedLogo = await normalizeUploadedImage(req.file.buffer, true)
     } catch {
-      res.status(400).send({ message: 'Logo must be a valid, single-frame PNG, JPEG, or WebP image within the supported dimensions.' })
+      res.status(400).send({
+        message: 'Logo must be a valid single-frame PNG, JPEG, WebP, or SVG image within the supported dimensions.',
+      })
       return
     }
     await replaceClientLogo(client.client_id, normalizedLogo.buffer, normalizedLogo.extension)

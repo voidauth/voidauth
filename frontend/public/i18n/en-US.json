@@ -580,7 +580,7 @@
       "messages": {
         "client-id-copied": "Client ID copied to clipboard.",
         "secret-copied": "Secret copied to clipboard.",
-        "logo-invalid-file": "Choose a PNG, JPEG, or WebP image no larger than 2 MB.",
+        "logo-invalid-file": "Choose a PNG, JPEG, WebP, or SVG image no larger than 2 MB.",
         "logo-save-failed": "Client fields were saved, but the logo change failed.",
         "updated": "Client updated.",
         "created": "Client created.",
