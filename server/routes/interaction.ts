@@ -46,6 +46,7 @@ import { getEmailVerification } from '../db/emailVerification'
 import type { IncomingMessage, ServerResponse } from 'http'
 import type { Http2ServerRequest, Http2ServerResponse } from 'http2'
 import { createTOTP, getTotpLockoutUntil, recordTotpFailure, validateTOTP } from '../db/totp'
+import { consumeRecoveryCode } from '../db/recoveryCode'
 import type { RegisterTotpResponse } from '@shared/api-response/RegisterTotpResponse'
 import type { InteractionInfo } from '@shared/api-response/InteractionInfo'
 import { amrFactors, isExpired, isUnapproved } from '@shared/user'
@@ -1003,6 +1004,47 @@ router.post('/totp',
       userId: user.id,
       username: user.username,
       amr: ['totp'],
+    })
+
+    res.send(redir)
+  })
+
+router.post('/recovery_code',
+  checkPrivilegedForTotpValidate,
+  zodValidate({
+    body: {
+      code: zod.string().max(64),
+    },
+  }), async (req, res) => {
+    const user = req.user
+
+    if (!user) {
+      res.sendStatus(500)
+      return
+    }
+
+    if (!user.mfaRequired) {
+      res.sendStatus(400)
+      return
+    }
+
+    // Shared lockout to prevent doubling limits
+    const lockedUntil = await getTotpLockoutUntil(user.id)
+    if (lockedUntil) {
+      res.status(423).json({ lockedUntil: new Date(lockedUntil) })
+      return
+    }
+
+    if (!await consumeRecoveryCode(user.id, req.body.code)) {
+      await recordTotpFailure(user.id)
+      res.sendStatus(401)
+      return
+    }
+
+    const redir = await loginResult(req, res, {
+      userId: user.id,
+      username: user.username,
+      amr: ['recovery_code'],
     })
 
     res.send(redir)

@@ -1,0 +1,25 @@
+<h1 matDialogTitle>{{ "components.recovery-codes.title" | translate }}</h1>
+<mat-dialog-content>
+  <p>{{ "components.recovery-codes.description" | translate }}</p>
+  <p class="warning">{{ "components.recovery-codes.warning" | translate }}</p>
+  <ul class="codes">
+    @for (code of codes(); track code) {
+      <li>{{ code }}</li>
+    }
+  </ul>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button
+    mat-button
+    type="button"
+    [disabled]="!codes().length"
+    [cdkCopyToClipboard]="codesText()"
+    (cdkCopyToClipboardCopied)="onCopy($event)"
+  >
+    {{ "components.recovery-codes.actions.copy" | translate }}
+    <mat-icon fontSet="material-icons-round">content_copy</mat-icon>
+  </button>
+  <button mat-flat-button type="button" [mat-dialog-close]="true">
+    {{ "components.recovery-codes.actions.done" | translate }}
+  </button>
+</mat-dialog-actions>

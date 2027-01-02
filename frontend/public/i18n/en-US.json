@@ -106,7 +106,8 @@
     "actions": {
       "use-passkey": "Use {{platformName}}",
       "register-passkey": "Register Passkey",
-      "back": "Back"
+      "back": "Back",
+      "use-recovery-code": "Use a recovery code"
     },
     "locked": "Too many incorrect codes. Try again in <b>{{duration}}</b>.",
     "title": "Multi-Factor Authentication Required",
@@ -119,6 +120,11 @@
     "reason": {
       "user": "Login requires MFA",
       "client": "Resource requires MFA"
+    },
+    "recovery-code": {
+      "label": "Recovery Code",
+      "hint": "Code will be invalidated upon use",
+      "submit": "Verify Recovery Code"
     }
   },
   "registration": {
@@ -339,6 +345,17 @@
           },
           "enable": {
             "label": "Enable MFA"
+          },
+          "recovery-codes": {
+            "remaining-singular": "You have 1 unused recovery code.",
+            "remaining": "You have {{count}} unused recovery codes.",
+            "none": "You have no recovery codes.",
+            "generate": {
+              "label": "Generate Recovery Codes"
+            },
+            "regenerate": {
+              "label": "Regenerate Recovery Codes"
+            }
           }
         }
       },
@@ -388,7 +405,7 @@
       "passkeys-delete-failed": "Could not remove all Passkeys.",
       "password-removed": "Removed password.",
       "password-remove-failed": "Could not remove password.",
-      "mfa-disabled": "Multi-Factor Authentication disabled and Authenticators removed.",
+      "mfa-disabled": "Multi-Factor Authentication disabled, Authenticators and recovery codes removed.",
       "mfa-disable-failed": "Could not disable Multi-Factor Authentication or remove Authenticators.",
       "account-deleted": "Deleted account.",
       "account-delete-failed": "Could not delete account."
@@ -400,7 +417,8 @@
       "remove-password": "Are you sure you want to remove your account password? You will have to login with a Passkey, FaceID, Windows Hello, etc. until you set a password again.",
       "disable-mfa": "Are you sure you want to disable Multi-Factor Authentication and remove any Authenticators on your account?",
       "delete-account": "Are you sure you want to delete your account?",
-      "danger": "DANGER"
+      "danger": "DANGER",
+      "regenerate-recovery-codes": "Are you sure you want to generate new recovery codes? Your existing recovery codes will stop working."
     }
   },
   "admin": {
@@ -1034,6 +1052,20 @@
     },
     "snackbar": {
       "ok": "Ok"
+    },
+    "recovery-codes": {
+      "title": "Recovery Codes",
+      "description": "If you lose access to your authenticator or passkey, you can use one of these codes instead. Each code can only be used once.",
+      "warning": "Store these codes somewhere safe. They will not be shown again.",
+      "actions": {
+        "copy": "Copy",
+        "done": "Done"
+      },
+      "messages": {
+        "copied": "Recovery codes copied.",
+        "copy-failed": "Could not copy recovery codes. Copy them manually before closing this dialog.",
+        "generate-failed": "Could not generate recovery codes."
+      }
     }
   },
   "user-expired": {

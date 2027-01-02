@@ -28,6 +28,7 @@ export type UserDetails = UserWithAdminIndicator & {
     value: string
   }[]
   hasTotp: boolean
+  hasRecoveryCodes: boolean
   hasPasskeys: boolean
   hasVerifyPasskeys: boolean
   hasMfaGroup: boolean
@@ -44,12 +45,16 @@ type UserSessionInfo = {
 
 export type CurrentUserPrivateDetails = UserDetails & UserSessionInfo
 
+export type CurrentUserPrivateResponse = CurrentUserPrivateDetails & {
+  recoveryCodesRemaining: number
+}
+
 // UserDetails and info about current session
 // This info may be visible to users who are not fully logged in
 // so should not contain anything that could be used to elevate privileges or identify the user
 export type CurrentUserDetails = OnlyKeys<
   UserDetails,
-  'id' | 'isAdmin' | 'mfaRequired' | 'hasTotp'
+  'id' | 'isAdmin' | 'mfaRequired' | 'hasTotp' | 'hasRecoveryCodes'
   | 'hasPasskeys' | 'hasVerifyPasskeys' | 'hasEmail'
   | 'emailVerified' | 'expiresAt' | 'approved' | 'skipPasskeyPrompt'>
   & UserSessionInfo

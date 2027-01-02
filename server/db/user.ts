@@ -8,6 +8,7 @@ import { randomBytes, randomUUID } from 'crypto'
 import type { Flag } from '@shared/db/Flag'
 import appConfig from '../util/config'
 import { hasTOTP } from './totp'
+import { hasRecoveryCode } from './recoveryCode'
 import { getUserPasskeys } from './passkey'
 import { argon2 } from '../util/argon2id'
 import zod from 'zod'
@@ -150,6 +151,7 @@ export async function getUserById(id: string): Promise<UserDetails | undefined> 
   const customClaims = await getUserCustomClaims(user.id)
 
   const hasTotp = await hasTOTP(id)
+  const hasRecoveryCodes = await hasRecoveryCode(id)
   const passkeys = await getUserPasskeys(user.id)
   const hasPasskeys = !!(passkeys.length)
   const hasVerifyPasskeys = passkeys.some(p => p.canVerify)
@@ -161,7 +163,7 @@ export async function getUserById(id: string): Promise<UserDetails | undefined> 
     avatarUrl,
     groups: groupsWithClaims,
     customClaims,
-    hasMfaGroup, hasPasskeys, hasVerifyPasskeys, hasTotp, hasPassword: !!passwordHash, isAdmin, hasEmail: !!user.email }
+    hasMfaGroup, hasPasskeys, hasVerifyPasskeys, hasTotp, hasRecoveryCodes, hasPassword: !!passwordHash, isAdmin, hasEmail: !!user.email }
 }
 
 export async function getUserByInput(input: string): Promise<UserDetails | undefined> {

@@ -18,6 +18,9 @@ Users are sent to the Multi-Factor Authentication page if they require MFA due t
 <img src="/public/screenshots/mfa_required_register.png" width="375" />
 </p>
 
+### Recovery Codes
+When you enable MFA with an authenticator in Profile Settings, you receive 10 single-use recovery codes. Save them somewhere safe. You can use each code once in place of an authenticator code on the Multi-Factor Authentication page. Codes are shown only once. Generating a new set invalidates all previous codes. Disabling MFA deletes all stored recovery codes.
+
 ## Sign Up
 If the `SIGNUP` environment variable is set, there will be an option on the [Login](#login) page to Sign Up. A username is required, and so is an email if the `EMAIL_VERIFICATION` environment variable is set. Password strength requirements are set by the `PASSWORD_STRENGTH` environment variable. Password strength is calculated with [zxcvbn-ts](https://zxcvbn-ts.github.io/zxcvbn/). Newly created self-registered accounts will not be `Approved`, and will need to be approved by an administrator if the `SIGNUP_REQUIRES_APPROVAL` environment variable is set to `true`.
 

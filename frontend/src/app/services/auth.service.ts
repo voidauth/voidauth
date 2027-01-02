@@ -134,4 +134,8 @@ export class AuthService {
   async verifyTotp(token: string) {
     return firstValueFrom(this.http.post<Redirect | undefined>('/api/interaction/totp', { token }))
   }
+
+  async verifyRecoveryCode(code: string) {
+    return firstValueFrom(this.http.post<Redirect | undefined>('/api/interaction/recovery_code', { code }))
+  }
 }

@@ -5,7 +5,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ValidationErrorPipe } from '../../pipes/ValidationErrorPipe'
 import { SnackbarService } from '../../services/snackbar.service'
 import { UserService } from '../../services/user.service'
-import type { CurrentUserPrivateDetails, UserApp } from '@shared/api-response/UserDetails'
+import type { CurrentUserPrivateResponse, UserApp } from '@shared/api-response/UserDetails'
 import { ConfigService } from '../../services/config.service'
 import { PasswordSetComponent } from '../../components/password-reset/password-set.component'
 import { SpinnerService } from '../../services/spinner.service'
@@ -15,6 +15,7 @@ import type { ConfigResponse } from '@shared/api-response/ConfigResponse'
 import { MatDialog } from '@angular/material/dialog'
 import { ConfirmComponent } from '../../dialogs/confirm/confirm.component'
 import { TotpRegisterComponent } from '../../dialogs/totp-register/totp-register.component'
+import { RecoveryCodesComponent } from '../../dialogs/recovery-codes/recovery-codes.component'
 import { PasskeyEditDialog } from '../../dialogs/passkey-edit/passkey-edit.component'
 import { isValidEmail } from '../../validators/validators'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
@@ -39,7 +40,7 @@ import { REDIRECT_PATHS } from '@shared/constants'
 })
 export class HomeComponent implements OnInit, OnDestroy {
   private translateService = inject(TranslateService)
-  user?: CurrentUserPrivateDetails
+  user?: CurrentUserPrivateResponse
   selectedAvatar = signal<File | null>(null)
   avatarPreviewUrl = signal<string | null>(null)
   removeAvatarSelected = signal(false)
@@ -430,7 +431,41 @@ export class HomeComponent implements OnInit, OnDestroy {
             ? String(this.translateService.instant('settings.messages.authenticator-added'))
             : String(this.translateService.instant('settings.messages.mfa-enabled')),
         )
+        if (this.user?.mfaRequired && !this.user.recoveryCodesRemaining) {
+          this.openRecoveryCodes()
+        }
       }
+    })
+  }
+
+  generateRecoveryCodes() {
+    if (!this.user?.recoveryCodesRemaining) {
+      this.openRecoveryCodes()
+      return
+    }
+
+    const dialogRef = this.dialog.open(ConfirmComponent, {
+      data: {
+        message: String(this.translateService.instant('settings.dialogs.regenerate-recovery-codes')),
+        header: String(this.translateService.instant('settings.sections.security.mfa.recovery-codes.regenerate.label')),
+      },
+    })
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.openRecoveryCodes()
+      }
+    })
+  }
+
+  private openRecoveryCodes() {
+    const dialogRef = this.dialog.open(RecoveryCodesComponent, {
+      disableClose: true,
+      panelClass: 'overflow-auto',
+    })
+
+    dialogRef.afterClosed().subscribe(async () => {
+      await this.loadUser()
     })
   }
 
