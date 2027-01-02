@@ -160,7 +160,7 @@ export async function serve() {
         'img-src': ['\'self\'', 'data:', 'https:'], // needed to load client logoUri
         'font-src': ['\'self\'', 'data:'], // no external fonts
         'style-src': ['\'self\'', '\'unsafe-inline\''], // no external styles
-        'form-action': ['\'self\'', 'https:'], // must be able to form action to external site
+        'form-action': null, // remove the form-action directive
       },
     },
   }))
